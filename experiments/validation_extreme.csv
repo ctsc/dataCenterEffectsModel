@@ -1,7 +1,7 @@
 test,expectation,result,detail
 zero build-out (size-mw = 0),"no energized load, no fiscal impact, no net benefit, opposition stays at O0",PASS,E=0 F=5.39e-11 nb=3.53e-09 O=0.4000
-10x build-out (9000 MW),"stocks finite and non-negative, E <= G <= C <= size, opposition in [0,1)",PASS,E=8961 G=8980 C=9000 O=0.033
-near-zero water capacity (w0 = 0.5 MGD),"stress very high but finite, supply expands toward the permit cap, no NaN",PASS,stress=0.86 W=16.77 O=0.414
+10x build-out (9000 MW),"stocks finite and non-negative, E <= G <= C <= size, opposition in [0,1)",PASS,E=8958 G=8979 C=9000 O=0.056
+near-zero water capacity (w0 = 0.5 MGD),"stress very high but finite, supply expands toward the permit cap, no NaN",PASS,stress=0.86 W=13.04 O=0.423
 abatement 0%,net revenue equals gross rev_per_MW * E at every step,PASS,max |rev-net - gross| = 1.42e-14
 abatement 100% (never fades),net data center revenue is ~0 for all 20 years,PASS,max rev-net = 2.01e-06 $M/yr
 opposition driven to 0,O stays at or near 0 and permitting speeds up to at most m_max,PASS,O_end=0.000 m_max_seen=1.250

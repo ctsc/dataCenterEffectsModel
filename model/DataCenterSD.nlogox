@@ -138,24 +138,24 @@ end
         <update>plotxy ticks net-benefit</update>
       </pen>
     </plot>
-    <slider x="1010" step="0.01" y="40" max="54.0" width="200" display="W0" height="45" min="0.0" direction="Horizontal" default="21.0" variable="W0"></slider>
+    <slider x="1010" step="0.01" y="40" max="36.0" width="200" display="W0" height="45" min="0.0" direction="Horizontal" default="14.5" variable="W0"></slider>
     <slider x="1010" step="100.0" y="87" max="324000.0" width="200" display="P0" height="45" min="0.0" direction="Horizontal" default="160240.0" variable="P0"></slider>
     <slider x="1010" step="0.001" y="134" max="1.2" width="200" display="O0" height="45" min="0.0" direction="Horizontal" default="0.4" variable="O0"></slider>
     <slider x="1010" step="1e-05" y="181" max="0.05" width="200" display="g-pop" height="45" min="0.0" direction="Horizontal" default="0.0127" variable="g-pop"></slider>
-    <slider x="1010" step="0.01" y="228" max="28.0" width="200" display="water-base0" height="45" min="0.0" direction="Horizontal" default="11.0" variable="water-base0"></slider>
+    <slider x="1010" step="0.01" y="228" max="19.0" width="200" display="water-base0" height="45" min="0.0" direction="Horizontal" default="8.5" variable="water-base0"></slider>
     <slider x="1010" step="0.01" y="275" max="54.0" width="200" display="water-cap" height="45" min="0.0" direction="Horizontal" default="27.0" variable="water-cap"></slider>
     <slider x="1010" step="0.001" y="322" max="6.0" width="200" display="hh-size" height="45" min="0.0" direction="Horizontal" default="2.8" variable="hh-size"></slider>
     <slider x="1010" step="1.0" y="369" max="3000.0" width="200" display="size-bridgeport" height="45" min="0.0" direction="Horizontal" default="1500.0" variable="size-bridgeport"></slider>
-    <slider x="1010" step="1.0" y="416" max="1600.0" width="200" display="size-pegasus" height="45" min="0.0" direction="Horizontal" default="400.0" variable="size-pegasus"></slider>
+    <slider x="1010" step="1.0" y="416" max="1600.0" width="200" display="size-pegasus" height="45" min="0.0" direction="Horizontal" default="450.0" variable="size-pegasus"></slider>
     <slider x="1010" step="1.0" y="463" max="1400.0" width="200" display="size-peach" height="45" min="0.0" direction="Horizontal" default="700.0" variable="size-peach"></slider>
     <slider x="1010" step="0.01" y="510" max="12.0" width="200" display="D-grid" height="45" min="0.0" direction="Horizontal" default="2.0" variable="D-grid"></slider>
     <slider x="1010" step="0.001" y="557" max="4.0" width="200" display="tau-energize" height="45" min="0.0" direction="Horizontal" default="1.0" variable="tau-energize"></slider>
     <slider x="1010" step="0.001" y="604" max="4.0" width="200" display="cost-per-MW" height="45" min="0.0" direction="Horizontal" default="1.2" variable="cost-per-MW"></slider>
     <slider x="1010" step="0.0001" y="651" max="0.24" width="200" display="carry-charge" height="45" min="0.0" direction="Horizontal" default="0.1" variable="carry-charge"></slider>
-    <slider x="1010" step="10.0" y="698" max="11000.0" width="200" display="resid-rev-base" height="45" min="0.0" direction="Horizontal" default="4500.0" variable="resid-rev-base"></slider>
+    <slider x="1010" step="10.0" y="698" max="10200.0" width="200" display="resid-rev-base" height="45" min="0.0" direction="Horizontal" default="4800.0" variable="resid-rev-base"></slider>
     <slider x="1010" step="0.0001" y="745" max="0.4" width="200" display="share-dc-pays" height="45" min="0.0" direction="Horizontal" default="0.05" variable="share-dc-pays"></slider>
     <slider x="1010" step="0.001" y="792" max="2.0" width="200" display="share-ratepayer-pays" height="45" min="0.0" direction="Horizontal" default="0.6" variable="share-ratepayer-pays"></slider>
-    <slider x="1010" step="0.01" y="839" max="34.0" width="200" display="elec-price" height="45" min="0.0" direction="Horizontal" default="15.5" variable="elec-price"></slider>
+    <slider x="1010" step="0.01" y="839" max="35.0" width="200" display="elec-price" height="45" min="0.0" direction="Horizontal" default="16.3" variable="elec-price"></slider>
     <slider x="1010" step="10.0" y="886" max="26000.0" width="200" display="hh-kwh" height="45" min="0.0" direction="Horizontal" default="11000.0" variable="hh-kwh"></slider>
     <slider x="1010" step="1e-06" y="933" max="0.001" width="200" display="wi-closed" height="45" min="0.0" direction="Horizontal" default="0.00033" variable="wi-closed"></slider>
     <slider x="1010" step="1e-05" y="980" max="0.024" width="200" display="wi-evap" height="45" min="0.0" direction="Horizontal" default="0.00962" variable="wi-evap"></slider>
@@ -171,7 +171,7 @@ end
     <slider x="1215" step="1e-05" y="134" max="0.04" width="200" display="svc-cost-per-MW" height="45" min="0.0" direction="Horizontal" default="0.005" variable="svc-cost-per-MW"></slider>
     <slider x="1215" step="1.0" y="181" max="8000.0" width="200" display="percap-cost" height="45" min="0.0" direction="Horizontal" default="2500.0" variable="percap-cost"></slider>
     <slider x="1215" step="0.001" y="228" max="1.0" width="200" display="relief-share" height="45" min="0.0" direction="Horizontal" default="0.2" variable="relief-share"></slider>
-    <slider x="1215" step="0.1" y="275" max="440.0" width="200" display="levy-base" height="45" min="0.0" direction="Horizontal" default="171.0" variable="levy-base"></slider>
+    <slider x="1215" step="0.1" y="275" max="480.0" width="200" display="levy-base" height="45" min="0.0" direction="Horizontal" default="200.0" variable="levy-base"></slider>
     <slider x="1215" step="0.001" y="322" max="1.0" width="200" display="jobs-per-MW" height="45" min="0.0" direction="Horizontal" default="0.2778" variable="jobs-per-MW"></slider>
     <slider x="1215" step="0.001" y="369" max="6.0" width="200" display="job-multiplier" height="45" min="0.0" direction="Horizontal" default="1.5" variable="job-multiplier"></slider>
     <slider x="1215" step="0.001" y="416" max="1.2" width="200" display="newhh-per-job" height="45" min="0.0" direction="Horizontal" default="0.278" variable="newhh-per-job"></slider>

@@ -1,24 +1,24 @@
 kind,condition,value,note
 size (MW),base policy,,no crossing 50-6050 MW; sign positive throughout
-size (MW),evaporative,1457.868158423311,"net benefit positive below, negative above"
-size (MW),evaporative + drought,1187.8915624875667,"net benefit positive below, negative above"
-size (MW),ratepayers pay,3686.771585348669,"net benefit positive below, negative above"
-size (MW),ratepayers pay + evaporative,1256.6004130851666,"net benefit positive below, negative above"
-size (MW),"worst (evap, ratepayer, 100% abatement, drought)",529.9742449522493,"net benefit positive below, negative above"
-size (MW),worst without drought,1062.5653628891746,"net benefit positive below, negative above"
-parameter ql_cost,"900 MW, base policy",2024.2939025769797,base value 1500 (ASSUMPTION (value judgement; not obtainable from public data)); tested range 0-3000
-parameter ql_cost,"3500 MW, base policy",2089.8105603121353,base value 1500 (ASSUMPTION (value judgement; not obtainable from public data)); tested range 0-3000
-parameter k_prox,"900 MW, base policy",0.03548930820466374,base value 0.02 (ASSUMPTION); tested range 0-0.1
-parameter k_prox,"3500 MW, base policy",0.03498210337160724,base value 0.02 (ASSUMPTION); tested range 0-0.1
-parameter O0,"900 MW, base policy",0.5474166199233285,base value 0.4 (ASSUMPTION); tested range 0.2-0.6
-parameter O0,"3500 MW, base policy",0.5518806256968353,base value 0.4 (ASSUMPTION); tested range 0.2-0.6
-parameter svc_cost_per_MW,"900 MW, base policy",0.019462588790756814,base value 0.005 (ASSUMPTION (S7 implies 0.00085)); tested range 0.00085-0.02
-parameter svc_cost_per_MW,"3500 MW, base policy",0.021048058893329086,base value 0.005 (ASSUMPTION (S7 implies 0.00085)); tested range 0.00085-0.02
-parameter rev_per_MW,"900 MW, base policy",0.09333154947570822,base value 0.1115 (S7 derived (analysis/derive_eig.py)); tested range 0.08-0.14
-parameter rev_per_MW,"3500 MW, base policy",0.09456108861510427,base value 0.1115 (S7 derived (analysis/derive_eig.py)); tested range 0.08-0.14
+size (MW),evaporative,1471.7167298826455,"net benefit positive below, negative above"
+size (MW),evaporative + drought,548.3178273265206,"net benefit positive below, negative above"
+size (MW),ratepayers pay,3338.274056558623,"net benefit positive below, negative above"
+size (MW),ratepayers pay + evaporative,1122.2084910567683,"net benefit positive below, negative above"
+size (MW),"worst (evap, ratepayer, 100% abatement, drought)",174.0847952363573,"net benefit positive below, negative above"
+size (MW),worst without drought,884.2421310307656,"net benefit positive below, negative above"
+parameter ql_cost,"900 MW, base policy",1996.9533615781859,base value 1500 (ASSUMPTION (value judgement; not obtainable from public data)); tested range 0-3000
+parameter ql_cost,"3550 MW, base policy",1946.5035160377615,base value 1500 (ASSUMPTION (value judgement; not obtainable from public data)); tested range 0-3000
+parameter k_prox,"900 MW, base policy",0.034898170725052455,base value 0.02 (ASSUMPTION); tested range 0-0.1
+parameter k_prox,"3550 MW, base policy",0.03244792775283114,base value 0.02 (ASSUMPTION); tested range 0-0.1
+parameter O0,"900 MW, base policy",0.5441489073125302,base value 0.4 (ASSUMPTION); tested range 0.2-0.6
+parameter O0,"3550 MW, base policy",0.5358719950727097,base value 0.4 (ASSUMPTION); tested range 0.2-0.6
+parameter svc_cost_per_MW,"900 MW, base policy",0.01889677662681683,base value 0.005 (ASSUMPTION (S7 implies 0.00085)); tested range 0.00085-0.02
+parameter svc_cost_per_MW,"3550 MW, base policy",0.018048664693545803,base value 0.005 (ASSUMPTION (S7 implies 0.00085)); tested range 0.00085-0.02
+parameter rev_per_MW,"900 MW, base policy",0.09391043766037417,base value 0.1115 (S7 derived (analysis/derive_eig.py)); tested range 0.08-0.14
+parameter rev_per_MW,"3550 MW, base policy",0.09712474931289547,base value 0.1115 (S7 derived (analysis/derive_eig.py)); tested range 0.08-0.14
 parameter a_r,"900 MW, base policy",,"no crossing in [0, 30]"
-parameter a_r,"3500 MW, base policy",,"no crossing in [0, 30]"
+parameter a_r,"3550 MW, base policy",,"no crossing in [0, 30]"
 parameter share_ratepayer_pays,"900 MW, payer=ratepayer",,"no crossing in [0, 1]"
-parameter share_ratepayer_pays,"3500 MW, payer=ratepayer",0.6225898627760696,base value 0.6
-parameter wi_evap,"900 MW, cooling=evap",0.015245186939132356,base value 0.00962
-parameter wi_evap,"3500 MW, cooling=evap",0.004262412817574191,base value 0.00962
+parameter share_ratepayer_pays,"3550 MW, payer=ratepayer",0.5678727776415986,base value 0.6
+parameter wi_evap,"900 MW, cooling=evap",0.01507334598518783,base value 0.00962
+parameter wi_evap,"3550 MW, cooling=evap",0.004236819929089887,base value 0.00962

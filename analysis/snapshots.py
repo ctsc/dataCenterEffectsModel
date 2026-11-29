@@ -2,7 +2,7 @@
 
 Compiles analysis/snapshot/Snap.java against NetLogo 7.0.4 and drives the NetLogo GUI through its Controlling API
 (a NetLogo window opens for about 20 seconds per snapshot). Snap declines NetLogo 7's first-run usage-statistics
-dialog automatically. Writes figures/snapshot_1.png (Sail base case), figures/snapshot_2.png (3,500 MW,
+dialog automatically. Writes figures/snapshot_1.png (Sail base case), figures/snapshot_2.png (3,550 MW,
 evaporative cooling, drought) and figures/sd_modeler.png. Run: python analysis/snapshots.py
 """
 import os
@@ -17,7 +17,7 @@ ROOT = os.path.join(HERE, "..")
 SRC = os.path.join(HERE, "snapshot")
 MODEL = os.path.abspath(os.path.join(ROOT, "model", "DataCenterSD.nlogox")).replace("\\", "/")
 FIG = os.path.join(ROOT, "figures")
-CONFIGS = {"snapshot_1": [], "snapshot_2": ["set size-mw 3500", 'set cooling "evap"', "set drought? true"]}
+CONFIGS = {"snapshot_1": [], "snapshot_2": ["set size-mw 3550", 'set cooling "evap"', "set drought? true"]}
 
 
 def main():

@@ -114,7 +114,7 @@ def threshold_curves():
                         arrowprops=dict(arrowstyle="-", color=col, lw=0.6))
             k += 1
     ax.axhline(0, color="#222222", lw=1)
-    for s, lab in ((900, "Sail"), (2800, "+Bridgeport+Pegasus"), (3500, "+Peach")):
+    for s, lab in ((900, "Sail"), (2850, "+Bridgeport+Pegasus"), (3550, "+Peach")):
         ax.axvline(s, color=OI["grey"], lw=0.8, ls=":")
         ax.text(s, ax.get_ylim()[1], lab, rotation=90, va="top", ha="right", fontsize=9, color=OI["grey"])
     ax.set(xlabel="campus size (MW)", ylabel="20-year cumulative net benefit ($ thousand per household)",
@@ -126,7 +126,7 @@ def threshold_curves():
 def policy_comparison():
     s = pd.read_csv(os.path.join(EXP, "summary_runs.csv"))
     rows = []
-    for size in (900, 3500):
+    for size in (900, 3550):
         q = s[s["size-mw"] == size]
         pick = lambda e, **kw: q[(q.experiment == e) & np.logical_and.reduce([q[k] == v for k, v in kw.items()])].cum_nb.iloc[0]  # noqa: E731
         rows += [(size, "closed-loop (base)", pick("E5", cooling="closed", **{"drought?": False})),
@@ -140,7 +140,7 @@ def policy_comparison():
                  (size, "worst combination", pick("E8", case="worst"))]
     d = pd.DataFrame(rows, columns=["size", "policy", "cum_nb"])
     fig, ax = plt.subplots(1, 2, figsize=(12, 5.5), sharey=True)
-    for a, size, col in zip(ax, (900, 3500), (OI["blue"], OI["orange"])):
+    for a, size, col in zip(ax, (900, 3550), (OI["blue"], OI["orange"])):
         x = d[d["size"] == size].iloc[::-1]
         colors = [OI["red"] if v < 0 else col for v in x.cum_nb]
         a.barh(x.policy, x.cum_nb / 1000, color=colors)
@@ -163,9 +163,9 @@ def feedback():
     a = ax[0]
     for ts, col in ((5, OI["blue"]), (10, OI["orange"])):
         for on, ls in ((True, "-"), (False, "--")):
-            x = e9[(e9["size-mw"] == 3500) & (e9["t-sign"] == ts) & (e9["links-on?"] == on)]
+            x = e9[(e9["size-mw"] == 3550) & (e9["t-sign"] == ts) & (e9["links-on?"] == on)]
             a.plot(x.ticks, x["energized-mw"], color=col, ls=ls, lw=2, label="t-sign %d, feedback %s" % (ts, "on" if on else "off"))
-    a.set(title="(a) Energized capacity, 3,500 MW", xlabel="year", ylabel="MW")
+    a.set(title="(a) Energized capacity, 3,550 MW", xlabel="year", ylabel="MW")
     a.legend(frameon=False, loc="lower right")
     a = ax[1]
     for ts, col in ((3, OI["green"]), (5, OI["blue"]), (10, OI["orange"])):
@@ -201,7 +201,7 @@ def timestep():
     ax.set_xscale("log", base=2)
     ax.set_xticks([0.0625, 0.125, 0.25, 0.5], ["0.0625", "0.125", "0.25", "0.5"])
     ax.set(xlabel="time step dt (years)", ylabel="% difference from dt = 0.0625 at year 20",
-           title="Time-step test (NetLogo): markers o base, s 3,500 MW fast, ^ stress case")
+           title="Time-step test (NetLogo): markers o base, s 3,550 MW fast, ^ stress case")
     ax.legend(frameon=False, loc="upper left")
     save(fig, "timestep.png")
 

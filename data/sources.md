@@ -28,12 +28,19 @@ Every factual claim or parameter in the model traces to an entry here (S#) or is
 | S22 | Plant Yates about 800 MW and Plant Wansley about 1,200 MW peak generation (comparison for Sail) | n/a | Verified (via S1) | same as S1 |
 | S23 | Douglas County GA: data centers paid about $20.1M of $428.9M general fund revenue over 2023-2025 (about 5%; 3%, 4%, 8% by year), labeled unverified by the source | 5% of GF | Secondary | https://www.fox5atlanta.com/news/douglas-county-leaders-just-killed-massive-data-center-project |
 | S24 | Newton County GA (Meta, Stanton Springs): 20-year JDA abatement from 2020; Meta uses about 10% of the county's daily water per the water authority director; typical data center about 500,000 gal/day | 10% of county water | Secondary | https://www.spokesman.com/stories/2025/jul/19/their-water-taps-ran-dry-when-meta-built-next-door |
+| S25 | Coweta Water and Sewerage Authority board agendas (Apr 1 and Apr 29, 2026; Dec 2025): BT Brown average daily demand 4.23 / 4.16 MGD, average system daily demand 8.26 / 8.61 MGD; Dec 2025 plant averaged 3.28 MGD, total demand 7.78 MGD; B.T. Brown plant can produce up to 10 MGD; authority also purchases from Newnan Utilities and City of Griffin (incl. a 3.0 MGD finished-water contract from 2008). Implied supply about 14.5 MGD (10 + ~4.45 observed purchases) | 8.26-8.61 MGD system demand | Secondary (board agendas via Carter's research, 2026-11-27) | https://www.cowetawater.com/ |
+| S26 | Georgia Power Facts & Figures: average residential price 16.29 cents/kWh and average use 11,878 kWh in 2025; 2,480,484 residential customers at 2025-12-31 (implied residential revenue about $4.80B/yr; exact line in the 10-K) | 16.29 c/kWh | Secondary (company-published via Carter's research, 2026-11-27) | https://www.georgiapower.com/ |
+| S27 | Project Pegasus (Coweta, T5 Palmetto-Tyrone/Weldon Rd): about 450 MW per developer figure reported in the Times-Herald; the Coweta DRI itself contains no MW figure | 450 MW | Secondary | https://www.times-herald.com/ |
+| S28 | Sail referendum petition: 14,820 signatures submitted, 11,065 verified; threshold 10,971 (10% of 109,703 active electors in the last general election); verified about 10.1%, submitted about 13.5% | 11,065 verified | Secondary | https://thefactum.com/ |
+| S29 | Coweta Probate Judge ordered a special election for 2027-01-12 on a measure that would ban data centers and cryptocurrency mining countywide; Atlas Development objection dismissed | election 2027-01-12 | Secondary | https://newsminimalist.com/ |
+| S30 | Bridgeport tracker filing: about 8.25M sq ft, power request up to 1,500 MW, about 500,000 gal/day water; verify against the DCA DRI record before citing | 1,500 MW | Secondary (tracker) | https://nearbydatacenters.com/ |
+| S31 | Developer-commissioned fiscal study modeled roughly $488M in county+school property-tax abatements over 18 years; Coweta County Development Authority reported no incentive negotiations as of Jan 2025; an earlier "> $1B/yr" local-tax estimate was erroneous, Prologis' later projection about $100M/yr at full build-out | $488M / 18 yrs | Secondary | https://suedatacenters.com/ and https://servercountry.com/ |
 
 ## Not found (see manual.md "Data gaps")
 
-- Coweta property tax digest and exact county FY2027 revenue by source.
-- Current CCWSA average and peak daily demand and treatment capacity.
-- Georgia Power: number of residential customers, residential revenue, average cents/kWh for 2026, cost per MW of new capacity for Coweta-area service.
-- Project Pegasus MW; confirmed referendum ballot status; county ordinance text (setbacks, cooling, water terms); abatement/PILOT terms actually granted for Sail.
+- Exact Coweta property tax digest and county FY2027 revenue by source (FLOST rollback back-out gives ~$10.9B net M&O digest estimate; school digest smaller).
+- CCWSA peak-day demand, firm purchase-contract limits, and treatment capacity beyond the ~10 MGD plant figure.
+- Georgia Power cost per MW of new capacity for Coweta-area service.
+- Confirmed DRI MW for Pegasus and Bridgeport (press/tracker figures only); confirmed abatement/PILOT terms actually granted for Sail (open records request needed).
 - Housing price effects near existing data centers (no local study found).
-- Any local poll of opposition to data centers.
+- Any representative local poll of opposition to data centers (petition counts are a floor, not sentiment).

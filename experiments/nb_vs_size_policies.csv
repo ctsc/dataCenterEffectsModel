@@ -1,428 +1,428 @@
 policy,size,cum_nb
 base policy,0,3.5321394377914072e-09
-base policy,100,325.8926131939661
-base policy,200,644.7329143181341
-base policy,300,957.6804227743459
-base policy,400,1265.7704262547265
-base policy,500,1569.928361466331
-base policy,600,1870.9942718893142
-base policy,700,2169.722804703695
-base policy,800,2466.8181593205263
-base policy,900,2762.8682224821328
-base policy,1000,3058.483789757449
-base policy,1100,3354.208999066413
-base policy,1200,3650.426753903924
-base policy,1300,3947.6832468431103
-base policy,1400,4246.412125147776
-base policy,1500,4546.793413327104
-base policy,1600,4849.369406139967
-base policy,1700,5154.501085602949
-base policy,1800,5462.200319601165
-base policy,1900,5772.967911628882
-base policy,2000,6087.144515948833
-base policy,2100,6404.712923837943
-base policy,2200,6725.921319262688
-base policy,2300,7051.219761496886
-base policy,2400,7380.730058797961
-base policy,2500,7714.13905391641
-base policy,2600,8052.185410954355
-base policy,2700,8395.084829571746
-base policy,2800,8742.330702473459
-base policy,2900,9094.397742649335
-base policy,3000,9451.747829915585
-base policy,3100,9814.26522318936
-base policy,3200,10181.354307315853
-base policy,3300,10554.097921734945
-base policy,3400,10932.702684970849
-base policy,3500,11315.895554310797
-base policy,3600,11704.80623444436
-base policy,3700,12099.93705704221
-base policy,3800,12500.378857400938
-base policy,3900,12906.129082888456
-base policy,4000,13318.475455580436
-base policy,4100,13736.83492803862
-base policy,4200,14160.063729417521
-base policy,4300,14590.316081060035
-base policy,4400,15027.114330085436
-base policy,4500,15468.497132024013
-base policy,4600,15917.42062017419
-base policy,4700,16372.523679474269
-base policy,4800,16800.45123079577
-base policy,4900,17176.62435769161
-base policy,5000,17505.224945641832
-base policy,5100,17795.295519350726
-base policy,5200,18057.119493033304
-base policy,5300,18300.66394882251
-base policy,5400,18530.98697344423
-base policy,5500,18749.837764677985
-base policy,5600,18950.165585221454
-base policy,5700,19140.67029376988
-base policy,5800,19317.263580395516
-base policy,5900,19480.120344410123
-base policy,6000,19633.150664826975
+base policy,100,324.64711900710597
+base policy,200,639.6335032432315
+base policy,300,946.0878459770139
+base policy,400,1245.0114061274057
+base policy,500,1537.2900285332482
+base policy,600,1823.724411178261
+base policy,700,2105.023023189368
+base policy,800,2381.83933070631
+base policy,900,2654.721337329867
+base policy,1000,2924.21477111602
+base policy,1100,3190.812815576448
+base policy,1200,3454.845380745274
+base policy,1300,3716.785033920023
+base policy,1400,3977.0061933610596
+base policy,1500,4235.64957427258
+base policy,1600,4493.144593435499
+base policy,1700,4749.7854096781475
+base policy,1800,5005.5982788398815
+base policy,1900,5260.887750307209
+base policy,2000,5515.943433623663
+base policy,2100,5770.798452863976
+base policy,2200,6025.33060811165
+base policy,2300,6279.7165768640125
+base policy,2400,6533.838598802939
+base policy,2500,6786.96058077168
+base policy,2600,7039.256922077298
+base policy,2700,7290.555560027754
+base policy,2800,7540.314015661778
+base policy,2900,7787.812844371974
+base policy,3000,8033.221235814799
+base policy,3100,8276.146220787792
+base policy,3200,8515.326747088428
+base policy,3300,8750.728451848045
+base policy,3400,8982.176579442454
+base policy,3500,9208.922467993705
+base policy,3600,9429.485590380362
+base policy,3700,9644.468523393614
+base policy,3800,9853.45045486971
+base policy,3900,10054.591323030412
+base policy,4000,10248.25570443901
+base policy,4100,10434.568961886083
+base policy,4200,10612.255093388052
+base policy,4300,10780.554445633163
+base policy,4400,10940.686107952952
+base policy,4500,11092.430382648437
+base policy,4600,11234.59055739729
+base policy,4700,11370.470227587044
+base policy,4800,11499.312727143779
+base policy,4900,11620.074140032837
+base policy,5000,11737.456939970207
+base policy,5100,11849.423424572227
+base policy,5200,11955.393446792072
+base policy,5300,12063.032577485912
+base policy,5400,12164.857124601402
+base policy,5500,12267.23788522393
+base policy,5600,12368.548120966221
+base policy,5700,12467.350827819644
+base policy,5800,12570.904480465691
+base policy,5900,12673.159911167453
+base policy,6000,12775.524582893067
 evaporative,0,3.5321394377914072e-09
-evaporative,100,325.8926131939661
-evaporative,200,644.7329143181341
-evaporative,300,957.1862030494304
-evaporative,400,1215.554475915067
-evaporative,500,1386.631961621993
-evaporative,600,1564.3571238622437
-evaporative,700,1719.4977277756952
-evaporative,800,1843.3861024096987
-evaporative,900,1919.4622630820484
-evaporative,1000,1883.4989729453919
-evaporative,1100,1757.0439002838514
-evaporative,1200,1562.3567788349235
-evaporative,1300,1317.492051565359
-evaporative,1400,542.4273070971298
-evaporative,1500,-395.49606406671836
-evaporative,1600,-1381.2755022801437
-evaporative,1700,-2391.8942335520032
-evaporative,1800,-3444.4828954602017
-evaporative,1900,-4524.512421086014
-evaporative,2000,-5640.156816105863
-evaporative,2100,-6761.7134610968615
-evaporative,2200,-7900.597273486181
-evaporative,2300,-9053.442545706232
-evaporative,2400,-10232.088367593391
-evaporative,2500,-11405.308211569474
-evaporative,2600,-12587.077927405026
-evaporative,2700,-13788.444102971353
-evaporative,2800,-14979.851648648
-evaporative,2900,-16187.440735688948
-evaporative,3000,-17382.053525724423
-evaporative,3100,-18590.993285884488
-evaporative,3200,-19796.92875455053
-evaporative,3300,-20986.43077851153
-evaporative,3400,-22184.80708785998
-evaporative,3500,-23364.012611710314
-evaporative,3600,-24549.01727643759
-evaporative,3700,-25727.669504051955
-evaporative,3800,-26881.648437111544
-evaporative,3900,-28039.523720397003
-evaporative,4000,-29184.55532329659
-evaporative,4100,-30319.3486677154
-evaporative,4200,-31425.229423574077
-evaporative,4300,-32527.971150104335
-evaporative,4400,-33617.487473572466
-evaporative,4500,-34688.858661262246
-evaporative,4600,-35730.30836836339
-evaporative,4700,-36764.63227327357
-evaporative,4800,-37778.3556730078
-evaporative,4900,-38771.557667436115
-evaporative,5000,-39734.83202622987
-evaporative,5100,-40684.39853611258
-evaporative,5200,-41608.53695445535
-evaporative,5300,-42509.1509974594
-evaporative,5400,-43385.46866012552
-evaporative,5500,-44235.77491821287
-evaporative,5600,-45052.78893756251
-evaporative,5700,-45850.49284826752
-evaporative,5800,-46621.58730119441
-evaporative,5900,-47367.00922891242
-evaporative,6000,-48088.303036402074
+evaporative,100,323.94590356489795
+evaporative,200,589.7015419844928
+evaporative,300,795.9518467028485
+evaporative,400,968.9574403460126
+evaporative,500,1098.6872603512345
+evaporative,600,1198.155194212696
+evaporative,700,1271.5509045666022
+evaporative,800,1327.6126852932225
+evaporative,900,1354.5494582664674
+evaporative,1000,1296.9033013993644
+evaporative,1100,1200.9617612462941
+evaporative,1200,1055.7478154357445
+evaporative,1300,775.7677270910668
+evaporative,1400,371.66495695784135
+evaporative,1500,-172.6071842739453
+evaporative,1600,-932.3853013565642
+evaporative,1700,-1957.3971316263749
+evaporative,1800,-3031.0426388302612
+evaporative,1900,-4121.148548772633
+evaporative,2000,-5234.514827514003
+evaporative,2100,-6378.738097200471
+evaporative,2200,-7527.9718232988025
+evaporative,2300,-8701.025356781565
+evaporative,2400,-9873.5225632351
+evaporative,2500,-11064.746321376042
+evaporative,2600,-12262.862449157865
+evaporative,2700,-13453.398900837881
+evaporative,2800,-14656.644020202375
+evaporative,2900,-15861.10097816269
+evaporative,3000,-17052.641113425325
+evaporative,3100,-18252.5868957076
+evaporative,3200,-19447.273697332916
+evaporative,3300,-20626.494576196
+evaporative,3400,-21808.30069355791
+evaporative,3500,-22981.458305307413
+evaporative,3600,-24145.012408470942
+evaporative,3700,-25290.512770257665
+evaporative,3800,-26430.228547900424
+evaporative,3900,-27558.782500773792
+evaporative,4000,-28671.59030844165
+evaporative,4100,-29770.659574937174
+evaporative,4200,-30845.601245827467
+evaporative,4300,-31912.57660659301
+evaporative,4400,-32959.239099196006
+evaporative,4500,-33988.148291440324
+evaporative,4600,-34997.05175699963
+evaporative,4700,-35986.04218567729
+evaporative,4800,-36949.37185691474
+evaporative,4900,-37894.61292703355
+evaporative,5000,-38817.86177306626
+evaporative,5100,-39718.92032873577
+evaporative,5200,-40593.831767111194
+evaporative,5300,-41444.59347713634
+evaporative,5400,-42270.71804209568
+evaporative,5500,-43068.64732211801
+evaporative,5600,-43844.61330836089
+evaporative,5700,-44598.84221421279
+evaporative,5800,-45330.23103832595
+evaporative,5900,-46040.84286599876
+evaporative,6000,-46734.46922341377
 evaporative + drought,0,3.5321394377914072e-09
-evaporative + drought,100,308.1503349981348
-evaporative + drought,200,591.5212162174522
-evaporative + drought,300,808.571221713616
-evaporative + drought,400,832.3877409896673
-evaporative + drought,500,760.2098047467842
-evaporative + drought,600,721.8306756918441
-evaporative + drought,700,716.596207991766
-evaporative + drought,800,709.2665215809702
-evaporative + drought,900,660.3581169895822
-evaporative + drought,1000,507.7996269440607
-evaporative + drought,1100,271.11502515205785
-evaporative + drought,1200,-43.192244192558064
-evaporative + drought,1300,-415.7099193893514
-evaporative + drought,1400,-1267.316882359962
-evaporative + drought,1500,-2258.1763918096076
-evaporative + drought,1600,-3295.4499280044906
-evaporative + drought,1700,-4355.488433700271
-evaporative + drought,1800,-5456.478172597948
-evaporative + drought,1900,-6583.37142774766
-evaporative + drought,2000,-7744.773836473261
-evaporative + drought,2100,-8909.88884352104
-evaporative + drought,2200,-10090.666840618826
-evaporative + drought,2300,-11283.73347765797
-evaporative + drought,2400,-12501.366866478113
-evaporative + drought,2500,-13711.288989289591
-evaporative + drought,2600,-14928.059617763402
-evaporative + drought,2700,-16162.953999057783
-evaporative + drought,2800,-17385.725615169213
-evaporative + drought,2900,-18623.77972777336
-evaporative + drought,3000,-19847.500940697406
-evaporative + drought,3100,-21085.04595396448
-evaporative + drought,3200,-22318.03257673662
-evaporative + drought,3300,-23532.121913112882
-evaporative + drought,3400,-24753.881778275947
-evaporative + drought,3500,-25952.782190057
-evaporative + drought,3600,-27153.632548980673
-evaporative + drought,3700,-28340.873675521194
-evaporative + drought,3800,-29494.892901723597
-evaporative + drought,3900,-30645.197672183665
-evaporative + drought,4000,-31775.977894368327
-evaporative + drought,4100,-32890.393941059134
-evaporative + drought,4200,-33971.06831314908
-evaporative + drought,4300,-35043.1260451084
-evaporative + drought,4400,-36097.413745731115
-evaporative + drought,4500,-37129.94316388655
-evaporative + drought,4600,-38130.12934144126
-evaporative + drought,4700,-39119.37637436336
-evaporative + drought,4800,-40085.45003445896
-evaporative + drought,4900,-41028.895850826666
-evaporative + drought,5000,-41941.80364863076
-evaporative + drought,5100,-42838.554904276476
-evaporative + drought,5200,-43708.77370380066
-evaporative + drought,5300,-44555.0726427675
-evaporative + drought,5400,-45377.71456957379
-evaporative + drought,5500,-46175.767663923885
-evaporative + drought,5600,-46943.57703845624
-evaporative + drought,5700,-47695.516836223556
-evaporative + drought,5800,-48425.99353490936
-evaporative + drought,5900,-49138.008649058705
-evaporative + drought,6000,-49835.07433467867
+evaporative + drought,100,217.43720258874242
+evaporative + drought,200,172.62746924109769
+evaporative + drought,300,75.27652503582655
+evaporative + drought,400,53.44440214262755
+evaporative + drought,500,20.354306993575037
+evaporative + drought,600,-29.351739495175572
+evaporative + drought,700,-95.31006422997105
+evaporative + drought,800,-166.5694759141495
+evaporative + drought,900,-253.04747329172818
+evaporative + drought,1000,-378.1148563949731
+evaporative + drought,1100,-524.3108843765938
+evaporative + drought,1200,-717.037799621389
+evaporative + drought,1300,-1041.8810210733475
+evaporative + drought,1400,-1488.465924390633
+evaporative + drought,1500,-2074.8629309924263
+evaporative + drought,1600,-2877.436580773093
+evaporative + drought,1700,-3945.5569513141354
+evaporative + drought,1800,-5062.167017697185
+evaporative + drought,1900,-6193.75228253343
+evaporative + drought,2000,-7347.16673410743
+evaporative + drought,2100,-8530.21129522044
+evaporative + drought,2200,-9716.396743827505
+evaporative + drought,2300,-10924.795687482738
+evaporative + drought,2400,-12130.670215436081
+evaporative + drought,2500,-13353.74585111206
+evaporative + drought,2600,-14582.720838782712
+evaporative + drought,2700,-15802.801756056891
+evaporative + drought,2800,-17034.536969305576
+evaporative + drought,2900,-18265.924106388393
+evaporative + drought,3000,-19481.821025860212
+evaporative + drought,3100,-20703.737701766076
+evaporative + drought,3200,-21916.933957278437
+evaporative + drought,3300,-23109.48866613534
+evaporative + drought,3400,-24296.51593463305
+evaporative + drought,3500,-25467.85117565314
+evaporative + drought,3600,-26623.434820913553
+evaporative + drought,3700,-27756.424264623885
+evaporative + drought,3800,-28877.98389800584
+evaporative + drought,3900,-29983.52015097352
+evaporative + drought,4000,-31069.892099430668
+evaporative + drought,4100,-32138.722415433003
+evaporative + drought,4200,-33181.20978420886
+evaporative + drought,4300,-34212.43620319505
+evaporative + drought,4400,-35220.46007012611
+evaporative + drought,4500,-36208.51631572389
+evaporative + drought,4600,-37175.19471571583
+evaporative + drought,4700,-38120.19009588345
+evaporative + drought,4800,-39039.0806375028
+evaporative + drought,4900,-39938.42960662371
+evaporative + drought,5000,-40815.336231640715
+evaporative + drought,5100,-41669.96568980904
+evaporative + drought,5200,-42498.89546416507
+evaporative + drought,5300,-43305.0901439615
+evaporative + drought,5400,-44089.055558630615
+evaporative + drought,5500,-44848.75253158497
+evaporative + drought,5600,-45590.211152233634
+evaporative + drought,5700,-46315.9447279254
+evaporative + drought,5800,-47025.83875009495
+evaporative + drought,5900,-47723.468860610956
+evaporative + drought,6000,-48412.860082275794
 ratepayers pay,0,3.5321394377914072e-09
-ratepayers pay,100,277.70581349040134
-ratepayers pay,200,529.6216556168564
-ratepayers pay,300,757.4749881078692
-ratepayers pay,400,962.8279719284482
-ratepayers pay,500,1147.0271981314459
-ratepayers pay,600,1311.2972845057925
-ratepayers pay,700,1456.7703772109962
-ratepayers pay,800,1584.422009056997
-ratepayers pay,900,1695.148645525816
-ratepayers pay,1000,1789.779787251211
-ratepayers pay,1100,1869.0752668541706
-ratepayers pay,1200,1933.6959339811626
-ratepayers pay,1300,1984.2711617819798
-ratepayers pay,1400,2021.379089907891
-ratepayers pay,1500,2045.5391495424237
-ratepayers pay,1600,2057.2319400994047
-ratepayers pay,1700,2056.906762751423
-ratepayers pay,1800,2044.977764524839
-ratepayers pay,1900,2021.8218636357046
-ratepayers pay,2000,1987.746243600389
-ratepayers pay,2100,1943.103794499492
-ratepayers pay,2200,1888.193387112025
-ratepayers pay,2300,1823.2906013452794
-ratepayers pay,2400,1748.6494959818358
-ratepayers pay,2500,1664.5042625986955
-ratepayers pay,2600,1571.0171920932883
-ratepayers pay,2700,1468.388377996433
-ratepayers pay,2800,1356.8359633371792
-ratepayers pay,2900,1236.5291991157603
-ratepayers pay,3000,1107.624306753377
-ratepayers pay,3100,970.2656327681789
-ratepayers pay,3200,824.5867480945427
-ratepayers pay,3300,670.7114949361094
-ratepayers pay,3400,508.7549835121204
-ratepayers pay,3500,338.7597223580594
-ratepayers pay,3600,160.7953670994455
-ratepayers pay,3700,-24.968837438223716
-ratepayers pay,3800,-218.4451685753674
-ratepayers pay,3900,-419.55050879838234
-ratepayers pay,4000,-628.2056084384662
-ratepayers pay,4100,-844.3343866160574
-ratepayers pay,4200,-1067.8632698924016
-ratepayers pay,4300,-1298.7205681546664
-ratepayers pay,4400,-1536.8358873616066
-ratepayers pay,4500,-1782.1782506762388
-ratepayers pay,4600,-2034.9022028324648
-ratepayers pay,4700,-2294.713759235726
-ratepayers pay,4800,-2561.5450999153486
-ratepayers pay,4900,-2835.3272912167886
-ratepayers pay,5000,-3115.9898840191113
-ratepayers pay,5100,-3403.4605465997256
-ratepayers pay,5200,-3697.6647325961176
-ratepayers pay,5300,-3998.5253846108844
-ratepayers pay,5400,-4306.343580962227
-ratepayers pay,5500,-4620.8418198266245
-ratepayers pay,5600,-4941.804960210979
-ratepayers pay,5700,-5269.145206427052
-ratepayers pay,5800,-5602.770992248289
-ratepayers pay,5900,-5942.586865281944
-ratepayers pay,6000,-6288.496013651136
+ratepayers pay,100,277.6227222628384
+ratepayers pay,200,528.1193064925857
+ratepayers pay,300,753.2462516582074
+ratepayers pay,400,954.5947138963464
+ratepayers pay,500,1133.5409627142212
+ratepayers pay,600,1291.3393192274427
+ratepayers pay,700,1429.1549919614172
+ratepayers pay,800,1547.989953529952
+ratepayers pay,900,1648.7719431883513
+ratepayers pay,1000,1732.3636349623391
+ratepayers pay,1100,1799.5530988294431
+ratepayers pay,1200,1851.0315613040443
+ratepayers pay,1300,1887.4587808126773
+ratepayers pay,1400,1909.4446346231487
+ratepayers pay,1500,1917.5428968260685
+ratepayers pay,1600,1912.2616343054028
+ratepayers pay,1700,1894.0812839904358
+ratepayers pay,1800,1863.4473613765797
+ratepayers pay,1900,1820.7619031578572
+ratepayers pay,2000,1766.385146352024
+ratepayers pay,2100,1700.6892268048418
+ratepayers pay,2200,1623.9335570506705
+ratepayers pay,2300,1536.275638576557
+ratepayers pay,2400,1437.8433149111656
+ratepayers pay,2500,1328.7385955231318
+ratepayers pay,2600,1208.964314629613
+ratepayers pay,2700,1078.6395164338367
+ratepayers pay,2800,937.8101117510362
+ratepayers pay,2900,786.5063782018673
+ratepayers pay,3000,624.7475186159138
+ratepayers pay,3100,452.53067821425486
+ratepayers pay,3200,269.8636679938277
+ratepayers pay,3300,76.75380715547436
+ratepayers pay,3400,-126.79727985242357
+ratepayers pay,3500,-340.89977622654425
+ratepayers pay,3600,-565.4499693735479
+ratepayers pay,3700,-800.4125521235228
+ratepayers pay,3800,-1045.7367712437199
+ratepayers pay,3900,-1301.3525187793227
+ratepayers pay,4000,-1567.1670430059914
+ratepayers pay,4100,-1843.0614088240366
+ratepayers pay,4200,-2128.887070570272
+ratepayers pay,4300,-2424.462750032908
+ratepayers pay,4400,-2729.532374503157
+ratepayers pay,4500,-3043.6765420916026
+ratepayers pay,4600,-3366.554383138365
+ratepayers pay,4700,-3697.458072563902
+ratepayers pay,4800,-4035.925606639653
+ratepayers pay,4900,-4381.0093570085055
+ratepayers pay,5000,-4732.911932744687
+ratepayers pay,5100,-5090.732245711775
+ratepayers pay,5200,-5453.683269152337
+ratepayers pay,5300,-5821.535088706168
+ratepayers pay,5400,-6193.895242226657
+ratepayers pay,5500,-6570.553425206148
+ratepayers pay,5600,-6951.743101364336
+ratepayers pay,5700,-7336.166426420569
+ratepayers pay,5800,-7723.635622414873
+ratepayers pay,5900,-8114.130311981996
+ratepayers pay,6000,-8506.956541806472
 ratepayers pay + evaporative,0,3.5321394377914072e-09
-ratepayers pay + evaporative,100,277.70581349040134
-ratepayers pay + evaporative,200,529.6216556168564
-ratepayers pay + evaporative,300,757.0064280370061
-ratepayers pay + evaporative,400,916.0190208278669
-ratepayers pay + evaporative,500,979.0197308382421
-ratepayers pay + evaporative,600,1034.8090401980699
-ratepayers pay + evaporative,700,1056.8032475238651
-ratepayers pay + evaporative,800,1038.2464120129073
-ratepayers pay + evaporative,900,966.5524899197939
-ratepayers pay + evaporative,1000,789.3514346557353
-ratepayers pay + evaporative,1100,528.4124610807189
-ratepayers pay + evaporative,1200,204.65634821589202
-ratepayers pay + evaporative,1300,-165.10307929448857
-ratepayers pay + evaporative,1400,-1066.8531279524843
-ratepayers pay + evaporative,1500,-2106.71262457522
-ratepayers pay + evaporative,1600,-3199.5307697351914
-ratepayers pay + evaporative,1700,-4324.8724985547815
-ratepayers pay + evaporative,1800,-5465.508726576923
-ratepayers pay + evaporative,1900,-6639.906855163245
-ratepayers pay + evaporative,2000,-7844.801371617332
-ratepayers pay + evaporative,2100,-9052.47824168135
-ratepayers pay + evaporative,2200,-10272.491669718438
-ratepayers pay + evaporative,2300,-11503.096171358522
-ratepayers pay + evaporative,2400,-12752.75963857863
-ratepayers pay + evaporative,2500,-13994.269564906495
-ratepayers pay + evaporative,2600,-15239.280041454516
-ratepayers pay + evaporative,2700,-16497.518385588115
-ratepayers pay + evaporative,2800,-17741.11516241799
-ratepayers pay + evaporative,2900,-18994.03012531196
-ratepayers pay + evaporative,3000,-20230.841300981534
-ratepayers pay + evaporative,3100,-21472.81310788583
-ratepayers pay + evaporative,3200,-22705.772796466295
-ratepayers pay + evaporative,3300,-23917.250818700417
-ratepayers pay + evaporative,3400,-25128.581704258497
-ratepayers pay + evaporative,3500,-26314.98641944715
-ratepayers pay + evaporative,3600,-27496.357918495756
-ratepayers pay + evaporative,3700,-28663.05859955674
-ratepayers pay + evaporative,3800,-29797.47753343191
-ratepayers pay + evaporative,3900,-30924.00104611095
-ratepayers pay + evaporative,4000,-32026.94041348184
-ratepayers pay + evaporative,4100,-33107.78069900701
-ratepayers pay + evaporative,4200,-34151.61548601187
-ratepayers pay + evaporative,4300,-35176.88840488397
-ratepayers pay + evaporative,4400,-36174.99082258803
-ratepayers pay + evaporative,4500,-37141.81884727483
-ratepayers pay + evaporative,4600,-38067.98580952819
-ratepayers pay + evaporative,4700,-38968.49461664465
-ratepayers pay + evaporative,4800,-39833.54630378383
-ratepayers pay + evaporative,4900,-40663.4459625406
-ratepayers pay + evaporative,5000,-41454.18186315605
-ratepayers pay + evaporative,5100,-42217.769999331045
-ratepayers pay + evaporative,5200,-42951.19279791394
-ratepayers pay + evaporative,5300,-43664.993028674406
-ratepayers pay + evaporative,5400,-44368.20197380667
-ratepayers pay + evaporative,5500,-45063.99111483312
-ratepayers pay + evaporative,5600,-45747.79847376765
-ratepayers pay + evaporative,5700,-46429.32984293476
-ratepayers pay + evaporative,5800,-47103.371890127455
-ratepayers pay + evaporative,5900,-47770.33502468617
-ratepayers pay + evaporative,6000,-48430.45344822937
+ratepayers pay + evaporative,100,276.9329421208361
+ratepayers pay + evaporative,200,479.7773577317701
+ratepayers pay + evaporative,300,610.1296894247172
+ratepayers pay + evaporative,400,695.1850918295836
+ratepayers pay + evaporative,500,726.9011559432952
+ratepayers pay + evaporative,600,718.7560185122793
+ratepayers pay + evaporative,700,675.8215806328468
+ratepayers pay + evaporative,800,606.8281068313528
+ratepayers pay + evaporative,900,501.64156129843707
+ratepayers pay + evaporative,1000,304.36250715617973
+ratepayers pay + evaporative,1100,61.18339567277232
+ratepayers pay + evaporative,1200,-234.93535683729522
+ratepayers pay + evaporative,1300,-650.3524485596163
+ratepayers pay + evaporative,1400,-1176.3412259760207
+ratepayers pay + evaporative,1500,-1833.875368308815
+ratepayers pay + evaporative,1600,-2700.342980474897
+ratepayers pay + evaporative,1700,-3822.7881756992433
+ratepayers pay + evaporative,1800,-4986.220984134686
+ratepayers pay + evaporative,1900,-6162.650463545166
+ratepayers pay + evaporative,2000,-7357.577586291703
+ratepayers pay + evaporative,2100,-8577.20127627935
+ratepayers pay + evaporative,2200,-9797.117378789744
+ratepayers pay + evaporative,2300,-11035.896907437813
+ratepayers pay + evaporative,2400,-12270.30553990062
+ratepayers pay + evaporative,2500,-13516.831760671283
+ratepayers pay + evaporative,2600,-14764.192429676663
+ratepayers pay + evaporative,2700,-15999.90982801259
+ratepayers pay + evaporative,2800,-17241.743216205352
+ratepayers pay + evaporative,2900,-18479.17096965785
+ratepayers pay + evaporative,3000,-19697.70909557209
+ratepayers pay + evaporative,3100,-20917.291865333045
+ratepayers pay + evaporative,3200,-22124.716509464488
+ratepayers pay + evaporative,3300,-23312.07095106257
+ratepayers pay + evaporative,3400,-24492.405168013895
+ratepayers pay + evaporative,3500,-25656.06350809568
+ratepayers pay + evaporative,3600,-26803.109953738094
+ratepayers pay + evaporative,3700,-27924.07071915037
+ratepayers pay + evaporative,3800,-29029.20631771538
+ratepayers pay + evaporative,3900,-30114.43848985933
+ratepayers pay + evaporative,4000,-31173.976654675822
+ratepayers pay + evaporative,4100,-32210.177693188336
+ratepayers pay + evaporative,4200,-33214.02861005325
+ratepayers pay + evaporative,4300,-34197.29305573591
+ratepayers pay + evaporative,4400,-35149.76687090962
+ratepayers pay + evaporative,4500,-36071.97886234711
+ratepayers pay + evaporative,4600,-36963.68419515778
+ratepayers pay + evaporative,4700,-37823.44880185496
+ratepayers pay + evaporative,4800,-38649.718420652425
+ratepayers pay + evaporative,4900,-39447.03861728001
+ratepayers pay + evaporative,5000,-40215.04068666915
+ratepayers pay + evaporative,5100,-40958.94793084609
+ratepayers pay + evaporative,5200,-41680.7579789246
+ratepayers pay + evaporative,5300,-42389.53750131853
+ratepayers pay + evaporative,5400,-43091.125322725275
+ratepayers pay + evaporative,5500,-43784.86356015514
+ratepayers pay + evaporative,5600,-44469.23379934961
+ratepayers pay + evaporative,5700,-45150.38802658332
+ratepayers pay + evaporative,5800,-45824.43386023091
+ratepayers pay + evaporative,5900,-46491.351746662214
+ratepayers pay + evaporative,6000,-47151.46437985731
 "worst (evap, ratepayer, 100% abatement, drought)",0,3.5321394377914072e-09
-"worst (evap, ratepayer, 100% abatement, drought)",100,199.87373015310482
-"worst (evap, ratepayer, 100% abatement, drought)",200,357.2417524940217
-"worst (evap, ratepayer, 100% abatement, drought)",300,431.92222273185837
-"worst (evap, ratepayer, 100% abatement, drought)",400,301.1334556770154
-"worst (evap, ratepayer, 100% abatement, drought)",500,67.86780602881895
-"worst (evap, ratepayer, 100% abatement, drought)",600,-146.4839483417034
-"worst (evap, ratepayer, 100% abatement, drought)",700,-338.6841540606808
-"worst (evap, ratepayer, 100% abatement, drought)",800,-541.5574171111427
-"worst (evap, ratepayer, 100% abatement, drought)",900,-790.8642890281883
-"worst (evap, ratepayer, 100% abatement, drought)",1000,-1136.559260300646
-"worst (evap, ratepayer, 100% abatement, drought)",1100,-1558.4781387561031
-"worst (evap, ratepayer, 100% abatement, drought)",1200,-2051.7309078302997
-"worst (evap, ratepayer, 100% abatement, drought)",1300,-2598.1360183678953
-"worst (evap, ratepayer, 100% abatement, drought)",1400,-3629.0123816455575
-"worst (evap, ratepayer, 100% abatement, drought)",1500,-4770.04936750662
-"worst (evap, ratepayer, 100% abatement, drought)",1600,-5962.777867373766
-"worst (evap, ratepayer, 100% abatement, drought)",1700,-7185.948749306368
-"worst (evap, ratepayer, 100% abatement, drought)",1800,-8421.72762865407
-"worst (evap, ratepayer, 100% abatement, drought)",1900,-9689.586857744483
-"worst (evap, ratepayer, 100% abatement, drought)",2000,-10986.287219897342
-"worst (evap, ratepayer, 100% abatement, drought)",2100,-12282.878094332758
-"worst (evap, ratepayer, 100% abatement, drought)",2200,-13589.361957867153
-"worst (evap, ratepayer, 100% abatement, drought)",2300,-14903.557262325252
-"worst (evap, ratepayer, 100% abatement, drought)",2400,-16235.201628018822
-"worst (evap, ratepayer, 100% abatement, drought)",2500,-17555.56364333292
-"worst (evap, ratepayer, 100% abatement, drought)",2600,-18876.774223364646
-"worst (evap, ratepayer, 100% abatement, drought)",2700,-20209.489925903174
-"worst (evap, ratepayer, 100% abatement, drought)",2800,-21525.666315988216
-"worst (evap, ratepayer, 100% abatement, drought)",2900,-22848.34050064189
-"worst (evap, ratepayer, 100% abatement, drought)",3000,-24151.21220789774
-"worst (evap, ratepayer, 100% abatement, drought)",3100,-25455.1945830639
-"worst (evap, ratepayer, 100% abatement, drought)",3200,-26744.182556300057
-"worst (evap, ratepayer, 100% abatement, drought)",3300,-28002.298145511028
-"worst (evap, ratepayer, 100% abatement, drought)",3400,-29248.219169299347
-"worst (evap, ratepayer, 100% abatement, drought)",3500,-30459.508496892475
-"worst (evap, ratepayer, 100% abatement, drought)",3600,-31655.232253387087
-"worst (evap, ratepayer, 100% abatement, drought)",3700,-32827.67710837031
-"worst (evap, ratepayer, 100% abatement, drought)",3800,-33961.24198316019
-"worst (evap, ratepayer, 100% abatement, drought)",3900,-35078.7898612623
-"worst (evap, ratepayer, 100% abatement, drought)",4000,-36166.805084029605
-"worst (evap, ratepayer, 100% abatement, drought)",4100,-37227.6536629268
-"worst (evap, ratepayer, 100% abatement, drought)",4200,-38248.1620413146
-"worst (evap, ratepayer, 100% abatement, drought)",4300,-39245.31983161824
-"worst (evap, ratepayer, 100% abatement, drought)",4400,-40212.537585202655
-"worst (evap, ratepayer, 100% abatement, drought)",4500,-41146.76062241895
-"worst (evap, ratepayer, 100% abatement, drought)",4600,-42041.1238470641
-"worst (evap, ratepayer, 100% abatement, drought)",4700,-42909.36303465112
-"worst (evap, ratepayer, 100% abatement, drought)",4800,-43745.921139705024
-"worst (evap, ratepayer, 100% abatement, drought)",4900,-44553.96107736338
-"worst (evap, ratepayer, 100% abatement, drought)",5000,-45333.693109162814
-"worst (evap, ratepayer, 100% abatement, drought)",5100,-46100.03387513151
-"worst (evap, ratepayer, 100% abatement, drought)",5200,-46853.08740588677
-"worst (evap, ratepayer, 100% abatement, drought)",5300,-47598.73245440976
-"worst (evap, ratepayer, 100% abatement, drought)",5400,-48337.145005271355
-"worst (evap, ratepayer, 100% abatement, drought)",5500,-49067.885037291344
-"worst (evap, ratepayer, 100% abatement, drought)",5600,-49786.06576827701
-"worst (evap, ratepayer, 100% abatement, drought)",5700,-50501.846663896176
-"worst (evap, ratepayer, 100% abatement, drought)",5800,-51209.76265472464
-"worst (evap, ratepayer, 100% abatement, drought)",5900,-51910.27054978005
-"worst (evap, ratepayer, 100% abatement, drought)",6000,-52603.63044511809
+"worst (evap, ratepayer, 100% abatement, drought)",100,110.63930093758843
+"worst (evap, ratepayer, 100% abatement, drought)",200,-55.297530094256444
+"worst (evap, ratepayer, 100% abatement, drought)",300,-285.66355759397493
+"worst (evap, ratepayer, 100% abatement, drought)",400,-452.02592449857207
+"worst (evap, ratepayer, 100% abatement, drought)",500,-639.0101989545919
+"worst (evap, ratepayer, 100% abatement, drought)",600,-851.5886538245751
+"worst (evap, ratepayer, 100% abatement, drought)",700,-1088.3570555135523
+"worst (evap, ratepayer, 100% abatement, drought)",800,-1338.4061394427313
+"worst (evap, ratepayer, 100% abatement, drought)",900,-1610.2758311146702
+"worst (evap, ratepayer, 100% abatement, drought)",1000,-1927.0057662416928
+"worst (evap, ratepayer, 100% abatement, drought)",1100,-2271.94165130554
+"worst (evap, ratepayer, 100% abatement, drought)",1200,-2666.4920782451686
+"worst (evap, ratepayer, 100% abatement, drought)",1300,-3176.834641182684
+"worst (evap, ratepayer, 100% abatement, drought)",1400,-3794.3889678721325
+"worst (evap, ratepayer, 100% abatement, drought)",1500,-4542.271641930584
+"worst (evap, ratepayer, 100% abatement, drought)",1600,-5499.105175049922
+"worst (evap, ratepayer, 100% abatement, drought)",1700,-6711.060676873976
+"worst (evap, ratepayer, 100% abatement, drought)",1800,-7963.324997820373
+"worst (evap, ratepayer, 100% abatement, drought)",1900,-9226.27731584339
+"worst (evap, ratepayer, 100% abatement, drought)",2000,-10505.731950210025
+"worst (evap, ratepayer, 100% abatement, drought)",2100,-11807.649339523121
+"worst (evap, ratepayer, 100% abatement, drought)",2200,-13107.441299191903
+"worst (evap, ratepayer, 100% abatement, drought)",2300,-14423.530876259087
+"worst (evap, ratepayer, 100% abatement, drought)",2400,-15733.616608164668
+"worst (evap, ratepayer, 100% abatement, drought)",2500,-17053.82493421644
+"worst (evap, ratepayer, 100% abatement, drought)",2600,-18371.898233096133
+"worst (evap, ratepayer, 100% abatement, drought)",2700,-19675.083891890463
+"worst (evap, ratepayer, 100% abatement, drought)",2800,-20980.294938149797
+"worst (evap, ratepayer, 100% abatement, drought)",2900,-22275.668137913333
+"worst (evap, ratepayer, 100% abatement, drought)",3000,-23544.297084704434
+"worst (evap, ratepayer, 100% abatement, drought)",3100,-24803.23721228927
+"worst (evap, ratepayer, 100% abatement, drought)",3200,-26041.10134678012
+"worst (evap, ratepayer, 100% abatement, drought)",3300,-27251.540103044103
+"worst (evap, ratepayer, 100% abatement, drought)",3400,-28446.76510549888
+"worst (evap, ratepayer, 100% abatement, drought)",3500,-29618.557320944015
+"worst (evap, ratepayer, 100% abatement, drought)",3600,-30768.109449748667
+"worst (evap, ratepayer, 100% abatement, drought)",3700,-31887.672320322446
+"worst (evap, ratepayer, 100% abatement, drought)",3800,-32985.878611772016
+"worst (evap, ratepayer, 100% abatement, drought)",3900,-34059.721472936435
+"worst (evap, ratepayer, 100% abatement, drought)",4000,-35104.76885519092
+"worst (evap, ratepayer, 100% abatement, drought)",4100,-36123.96660860444
+"worst (evap, ratepayer, 100% abatement, drought)",4200,-37109.46269420601
+"worst (evap, ratepayer, 100% abatement, drought)",4300,-38072.08350743054
+"worst (evap, ratepayer, 100% abatement, drought)",4400,-39002.824937693054
+"worst (evap, ratepayer, 100% abatement, drought)",4500,-39903.11819336089
+"worst (evap, ratepayer, 100% abatement, drought)",4600,-40774.600381681266
+"worst (evap, ratepayer, 100% abatement, drought)",4700,-41617.4636198356
+"worst (evap, ratepayer, 100% abatement, drought)",4800,-42432.89276550863
+"worst (evap, ratepayer, 100% abatement, drought)",4900,-43226.177177806625
+"worst (evap, ratepayer, 100% abatement, drought)",5000,-44000.47669024077
+"worst (evap, ratepayer, 100% abatement, drought)",5100,-44763.15718398067
+"worst (evap, ratepayer, 100% abatement, drought)",5200,-45514.879318564934
+"worst (evap, ratepayer, 100% abatement, drought)",5300,-46258.54394340114
+"worst (evap, ratepayer, 100% abatement, drought)",5400,-46995.234707759875
+"worst (evap, ratepayer, 100% abatement, drought)",5500,-47723.721627626845
+"worst (evap, ratepayer, 100% abatement, drought)",5600,-48442.70748235585
+"worst (evap, ratepayer, 100% abatement, drought)",5700,-49158.037699508925
+"worst (evap, ratepayer, 100% abatement, drought)",5800,-49865.960276077654
+"worst (evap, ratepayer, 100% abatement, drought)",5900,-50566.437185057024
+"worst (evap, ratepayer, 100% abatement, drought)",6000,-51259.79767429077
 worst without drought,0,3.5321394377914072e-09
-worst without drought,100,217.32211390231964
-worst without drought,200,408.76129622554487
-worst without drought,300,575.6252923316947
-worst without drought,400,674.1540296787409
-worst without drought,500,676.9041918122986
-worst without drought,600,672.7429296232837
-worst without drought,700,635.0947988370158
-worst without drought,800,557.2667247993071
-worst without drought,900,426.6838411592154
-worst without drought,1000,191.07684649247926
-worst without drought,1100,-127.60676338442357
-worst without drought,1200,-508.4565760867955
-worst without drought,1300,-934.6789468848729
-worst without drought,1400,-1891.9706268438688
-worst without drought,1500,-2986.6266411771435
-worst without drought,1600,-4133.531205161205
-worst without drought,1700,-5312.260843276752
-worst without drought,1800,-6505.669087651771
-worst without drought,1900,-7731.996052736678
-worst without drought,2000,-8988.075022589523
-worst without drought,2100,-10246.268359538977
-worst without drought,2200,-11515.95450245329
-worst without drought,2300,-12795.022457031537
-worst without drought,2400,-14092.71241382636
-worst without drought,2500,-15381.37883869522
-worst without drought,2600,-16672.42473576516
-worst without drought,2700,-17975.466203916876
-worst without drought,2800,-19263.758915691444
-worst without drought,2900,-20559.59315799625
-worst without drought,3000,-21838.45857939118
-worst without drought,3100,-23121.34435508162
-worst without drought,3200,-24394.21303616847
-worst without drought,3300,-25644.486501162315
-worst without drought,3400,-26892.76050919476
-worst without drought,3500,-28116.11085783899
-worst without drought,3600,-29332.004282329643
-worst without drought,3700,-30532.354710054613
-worst without drought,3800,-31699.553343058633
-worst without drought,3900,-32857.151094591376
-worst without drought,4000,-33990.22122756506
-worst without drought,4100,-35099.66849351384
-worst without drought,4200,-36171.47017296179
-worst without drought,4300,-37223.291531565286
-worst without drought,4400,-38246.896183182835
-worst without drought,4500,-39238.316069038825
-worst without drought,4600,-40188.88112630368
-worst without drought,4700,-41112.626576093564
-worst without drought,4800,-42000.546634624225
-worst without drought,4900,-42853.12722818771
-worst without drought,5000,-43667.24017021016
-worst without drought,5100,-44454.62983934855
-worst without drought,5200,-45213.30373479751
-worst without drought,5300,-45954.24777218433
-worst without drought,5400,-46685.83813426489
-worst without drought,5500,-47409.84715898602
-worst without drought,5600,-48121.94099011431
-worst without drought,5700,-48831.2894019224
-worst without drought,5800,-49532.89615425019
-worst without drought,5900,-50227.18370471692
-worst without drought,6000,-50914.431932383726
+worst without drought,100,216.59206989902452
+worst without drought,200,359.09426983942336
+worst without drought,300,429.24869811726364
+worst without drought,400,454.34126258418115
+worst without drought,500,426.37625814934006
+worst without drought,600,358.85794017032845
+worst without drought,700,256.9222726412192
+worst without drought,800,129.32163454963828
+worst without drought,900,-33.99279556606244
+worst without drought,1000,-288.8985517239082
+worst without drought,1100,-589.201400590502
+worst without drought,1200,-941.9254576081514
+worst without drought,1300,-1413.2290047415916
+worst without drought,1400,-1994.2543099084469
+worst without drought,1500,-2705.9843944472623
+worst without drought,1600,-3625.847461447437
+worst without drought,1700,-4800.489575467112
+worst without drought,1800,-6015.4284526949805
+worst without drought,1900,-7242.3431855446415
+worst without drought,2000,-8487.062097115428
+worst without drought,2100,-9755.349809843949
+worst without drought,2200,-11023.408909971124
+worst without drought,2300,-12308.94960238377
+worst without drought,2400,-13589.722952389322
+worst without drought,2500,-14881.350284873515
+worst without drought,2600,-16172.710936536634
+worst without drought,2700,-17451.597597689888
+worst without drought,2800,-18735.488051918608
+worst without drought,2900,-20013.999162606407
+worst without drought,3000,-21272.788141339846
+worst without drought,3100,-22530.822994844802
+worst without drought,3200,-23776.164709382323
+worst without drought,3300,-25000.602086000035
+worst without drought,3400,-26216.472614680937
+worst without drought,3500,-27414.323869301737
+worst without drought,3600,-28595.012240644646
+worst without drought,3700,-29748.816887559427
+worst without drought,3800,-30885.399667222016
+worst without drought,3900,-32000.931860158114
+worst without drought,4000,-33090.10530443218
+worst without drought,4100,-34155.09948822266
+worst without drought,4200,-35187.1034717989
+worst without drought,4300,-36197.744726873745
+worst without drought,4400,-37176.90723003493
+worst without drought,4500,-38125.11526960633
+worst without drought,4600,-39042.35742305493
+worst without drought,4700,-39927.329620027784
+worst without drought,4800,-40779.04144712511
+worst without drought,4900,-41601.671467242435
+worst without drought,5000,-42395.30705579737
+worst without drought,5100,-43165.61633124859
+worst without drought,5200,-43914.78797262036
+worst without drought,5300,-44651.88952527095
+worst without drought,5400,-45381.81482709253
+worst without drought,5500,-46103.67869736126
+worst without drought,5600,-46816.29441838898
+worst without drought,5700,-47525.1412967573
+worst without drought,5800,-48226.69037234913
+worst without drought,5900,-48920.91945062283
+worst without drought,6000,-49608.140611164614
