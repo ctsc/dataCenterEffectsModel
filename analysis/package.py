@@ -1,4 +1,4 @@
-"""Plan Step 10.1: assemble submission/ (report PDF, slides PPTX, code zip). Run: python analysis/package.py"""
+"""Assemble submission/ (slides PPTX, code zip). The report is a Google Doc, linked in submission/README.md. Run: python analysis/package.py"""
 import os
 import shutil
 import zipfile
@@ -8,7 +8,7 @@ ROOT = os.path.abspath(os.path.join(HERE, ".."))
 SUB = os.path.join(ROOT, "submission")
 NAME = "FinalProject_2026_CTierney"
 INCLUDE = ["model/DataCenterSD.nlogox", "model/build_nlogox.py", "data", "notes/model_spec.md", "notes/demo_script.md", "experiments",
-           "analysis", "figures", "report/build_report.py", "slides/build_slides.py"]
+           "analysis", "figures"]
 SKIP_DIRS = {"__pycache__", "render"}
 SKIP_EXT = {".pyc", ".class"}
 
@@ -28,7 +28,6 @@ def files():
 
 def main():
     os.makedirs(SUB, exist_ok=True)
-    shutil.copy(os.path.join(ROOT, "report", NAME + ".pdf"), os.path.join(SUB, NAME + ".pdf"))
     shutil.copy(os.path.join(ROOT, "slides", NAME + ".pptx"), os.path.join(SUB, NAME + ".pptx"))
     zp = os.path.join(SUB, NAME + ".zip")
     n = 0

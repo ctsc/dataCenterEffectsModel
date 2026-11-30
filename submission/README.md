@@ -1,5 +1,9 @@
 # FinalProject_2026_CTierney: code and data
 
+Report (Google Doc): https://docs.google.com/document/d/1MtLJHM5B1fzJI1TWlMRPhIcZooyOy1i3nlWHyTgTltM/edit
+
+Slides (Google Slides): https://docs.google.com/presentation/d/1N8CaWI1yWK2LZm2BUCV7ONh00ZGq9MLNVhuJVtFb9G4/edit, also `FinalProject_2026_CTierney.pptx` in this folder.
+
 CSC 8840 Final Project (Option 2), Carter Tierney. A system dynamics model of data center development in Coweta County, Georgia, built in the NetLogo 7 System Dynamics Modeler.
 
 ## Contents
@@ -9,7 +13,7 @@ CSC 8840 Final Project (Option 2), Carter Tierney. A system dynamics model of da
 - `notes/model_spec.md`: the equations. `notes/demo_script.md`: the two demo configurations.
 - `experiments/E*.xml`: BehaviorSpace setups for E0-E10. `experiments/E*_results.csv`: their outputs. `experiments/findings.md`, `validation_log.md`, `thresholds.csv`, `sensitivity_*.csv`: analysis results.
 - `analysis/`: Python scripts (reference model, tests, validation, sensitivity, experiments, findings, figures, snapshots).
-- `figures/`: all figures. `report/build_report.py`, `slides/build_slides.py`: build the report and slides from the CSVs.
+- `figures/`: all figures.
 
 ## 1. Open and run the model (no Python needed)
 
