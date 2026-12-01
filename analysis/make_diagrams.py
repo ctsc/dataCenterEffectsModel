@@ -6,10 +6,12 @@ import os
 import shutil
 import subprocess
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-FIG = os.path.join(HERE, "..", "figures")
+from paths import FIG
+
 os.makedirs(FIG, exist_ok=True)
-DOT = os.environ.get("GRAPHVIZ_DOT") or shutil.which("dot") or "C:/dev/graphviz/Graphviz-12.2.1-win64/bin/dot.exe"
+DOT = os.environ.get("GRAPHVIZ_DOT") or shutil.which("dot")
+if not DOT:
+    DOT = "C:/dev/graphviz/Graphviz-12.2.1-win64/bin/dot.exe"
 
 INK, BLUE, ORANGE, GREEN, GREY = "#1f2933", "#1b6ca8", "#d1601f", "#2e7d4f", "#6b7785"
 FONT = 'fontname="Helvetica" fontsize=11'
@@ -17,9 +19,10 @@ FONT = 'fontname="Helvetica" fontsize=11'
 
 def render(src, out):
     # pipe the dot source into the dot binary, png out
-    p = subprocess.run([DOT, "-Tpng", "-Gdpi=170", "-o", out], input=src.encode("utf-8"), capture_output=True)
-    if p.returncode != 0:
-        raise RuntimeError(p.stderr.decode())
+    cmd = [DOT, "-Tpng", "-Gdpi=170", "-o", out]
+    proc = subprocess.run(cmd, input=src.encode("utf-8"), capture_output=True)
+    if proc.returncode != 0:
+        raise RuntimeError(proc.stderr.decode())
 
 
 def causal_loop():

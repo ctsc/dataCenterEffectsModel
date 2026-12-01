@@ -10,30 +10,40 @@ school_support  = [16439.4,12135.4,24137.1,15441.7,36183.8,23520.7,41778.0,25901
 school_costs_total = [16464.1,12187.0,24242.7,15578.3,36380.1,23752.3,42075.6,26239.4,38087.7,21745.7,25152.8,13306.5,15485.6,7870.3,7174.0,2952.0,2936.4,1525.5,573.3,590.5,608.2]
 MW = 972.0
 # stack everything into arrays, c = county, s = school
-cb, cs, ct = map(np.array, (county_benefits, county_support, county_costs_total))
-sb, ss, st = map(np.array, (school_benefits, school_support, school_costs_total))
+cb = np.array(county_benefits)
+cs = np.array(county_support)
+ct = np.array(county_costs_total)
+sb = np.array(school_benefits)
+ss = np.array(school_support)
+st = np.array(school_costs_total)
 gross = (cb + sb) / 1000.0                       # $M/yr, county + schools, before incentives
 support = (cs + ss) / 1000.0
 # operating costs is total minus the support/incentive part
 opcost = ((ct - cs) + (st - ss)) / 1000.0        # operating service costs excluding incentive
 full = slice(10, 21)                             # years 10-20 = after last building online (year 9)
-print("gross revenue $M/yr, mean yrs 10-20:", gross[full].mean().round(2))
-print("gross revenue per MW $M/MW/yr:", (gross[full].mean() / MW).round(4))
-print("gross revenue at 900 MW $M/yr:", (gross[full].mean() / MW * 900).round(1))
-print("county share of gross (yrs 10-20):", (cb[full].sum() / (cb[full].sum() + sb[full].sum())).round(3))
+avg_gross = gross[full].mean()
+print("gross revenue $M/yr, mean yrs 10-20:", avg_gross.round(2))
+print("gross revenue per MW $M/MW/yr:", (avg_gross / MW).round(4))
+print("gross revenue at 900 MW $M/yr:", (avg_gross / MW * 900).round(1))
+county_part = cb[full].sum() / (cb[full].sum() + sb[full].sum())
+print("county share of gross (yrs 10-20):", county_part.round(3))
 print("incentive / gross over 21 yrs:", (support.sum() / gross.sum()).round(3))
-print("operating service cost $M/yr, mean yrs 10-20:", opcost[full].mean().round(3), " per MW:", (opcost[full].mean() / MW).round(5))
+avg_op = opcost[full].mean()
+print("operating service cost $M/yr, mean yrs 10-20:", avg_op.round(3), " per MW:", (avg_op / MW).round(5))
 # how much of the gross does the abatement cover, by year
 ratio = support / gross
 print("abatement share by year:", np.round(ratio, 2).tolist())
 t = np.arange(21)
-m = t <= 17
+early = t <= 17
 # fit a line to the early years so we can guess a linear decay shape
-slope, icpt = np.polyfit(t[m], ratio[m], 1)
-print("linear fit abatement share: a0=%.3f, zero at t=%.1f" % (icpt, -icpt / slope))
+slope, icpt = np.polyfit(t[early], ratio[early], 1)
+t_zero = -icpt / slope
+print(f"linear fit abatement share: a0={icpt:.3f}, zero at t={t_zero:.1f}")
 # revenue-weighted check: apply a(t)=a0*max(0,1-t/T) to gross revenue
-for a0, T in [(0.85, 17.5), (icpt, -icpt / slope)]:
+for a0, T in [(0.85, 17.5), (icpt, t_zero)]:
     a = a0 * np.maximum(0, 1 - t / T)
-    print("a0=%.3f T=%.1f -> incentive/gross over 21 yrs = %.3f" % (a0, T, (a * gross).sum() / gross.sum()))
-print("jobs/MW:", round(270 / MW, 4), " new households per job:", round(75 / 270, 3), " students per new hh:", round(49 / 75, 2))
+    share = (a * gross).sum() / gross.sum()
+    print(f"a0={a0:.3f} T={T:.1f} -> incentive/gross over 21 yrs = {share:.3f}")
+print("jobs/MW:", round(270 / MW, 4), " new households per job:", round(75 / 270, 3),
+      " students per new hh:", round(49 / 75, 2))
 print("payroll per job $k:", round(23000 / 270, 1))

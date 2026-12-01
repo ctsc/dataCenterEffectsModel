@@ -1,10 +1,7 @@
 # quick sanity tests for the python reference model, plan step 3.2
 # run: python analysis/test_reference.py
 import math
-import os
-import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import reference_model as rm
 
 p = rm.load_params()
@@ -32,7 +29,12 @@ def test_grid_lags_contracted_load():
 
 def test_energized_never_exceeds_grid():
     # E cant be more than G and G cant be more than C, try a few configs
-    for kw in [dict(), dict(size=3500, t_sign=3), dict(size=2800, drought=True, cooling="evap")]:
+    configs = [
+        {},
+        {"size": 3500, "t_sign": 3},
+        {"size": 2800, "drought": True, "cooling": "evap"},
+    ]
+    for kw in configs:
         df = rm.run(**kw)
         assert (df.E <= df.G + 1e-9).all() and (df.G <= df.C + 1e-9).all()
 
@@ -63,10 +65,8 @@ def test_evaporative_cooling_stresses_water_more():
 
 
 if __name__ == "__main__":
-    n = 0
-    for name, fn in list(globals().items()):
-        if name.startswith("test_"):
-            fn()
-            n += 1
-            print("PASS", name)
-    print(n, "tests passed")
+    tests = [(name, fn) for name, fn in globals().items() if name.startswith("test_")]
+    for name, fn in tests:
+        fn()
+        print("PASS", name)
+    print(len(tests), "tests passed")

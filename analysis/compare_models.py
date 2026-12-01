@@ -4,37 +4,47 @@
 # pass bar is all stock diffs under 1%
 # usage: python analysis/compare_models.py [--model model/DataCenterSD.nlogox]
 import argparse
-import os
 import sys
 
 import numpy as np
 import pandas as pd
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-import nl  # noqa: E402
-import reference_model as rm  # noqa: E402
-
-MODEL = os.path.join(HERE, "..", "model", "DataCenterSD.nlogox")
+import nl
+import reference_model as rm
+from paths import MODEL
 
 # map the netlogo var names to the python ones so we can diff em
-STOCKS = {"energized-mw": "E", "grid-mw": "G", "contracted-mw": "C", "water-capacity": "W",
-          "net-fiscal": "F", "population": "P", "opposition": "O", "cumulative-nb": "cum_nb"}
-CONV = {"water-stress": "water_stress", "rate-index": "RI", "housing-index": "H", "permit-factor": "m",
-        "net-benefit": "nb", "rev-net": "rev_net"}
+STOCKS = {
+    "energized-mw": "E",
+    "grid-mw": "G",
+    "contracted-mw": "C",
+    "water-capacity": "W",
+    "net-fiscal": "F",
+    "population": "P",
+    "opposition": "O",
+    "cumulative-nb": "cum_nb",
+}
+CONV = {
+    "water-stress": "water_stress",
+    "rate-index": "RI",
+    "housing-index": "H",
+    "permit-factor": "m",
+    "net-benefit": "nb",
+    "rev-net": "rev_net",
+}
 
 p = rm.load_params()
-SC = rm.scenario_sizes(p)
+ALL4 = rm.scenario_sizes(p)["sail+bridgeport+pegasus+peach"]
 # the test scenarios, covers base + all the policy switches + the big 4 campus case
 SCENARIOS = {
-    "base": dict(),
-    "links_off": dict(links_on=False),
-    "evap_drought": dict(cooling="evap", drought=True),
-    "ratepayer": dict(payer="ratepayer"),
-    "abate1": dict(abate0=1.0),
-    "big_fast": dict(size=SC["sail+bridgeport+pegasus+peach"], t_sign=3.0),
-    "big_ratepayer_evap": dict(size=SC["sail+bridgeport+pegasus+peach"], payer="ratepayer", cooling="evap", drought=True),
-    "zero": dict(size=0.0),
+    "base": {},
+    "links_off": {"links_on": False},
+    "evap_drought": {"cooling": "evap", "drought": True},
+    "ratepayer": {"payer": "ratepayer"},
+    "abate1": {"abate0": 1.0},
+    "big_fast": {"size": ALL4, "t_sign": 3.0},
+    "big_ratepayer_evap": {"size": ALL4, "payer": "ratepayer", "cooling": "evap", "drought": True},
+    "zero": {"size": 0.0},
 }
 
 
@@ -46,9 +56,9 @@ def to_constants(kw):
     if "t_sign" in kw:
         c["t-sign"] = kw["t_sign"]
     if "cooling" in kw:
-        c["cooling"] = '"%s"' % kw["cooling"]
+        c["cooling"] = f'"{kw["cooling"]}"'
     if "payer" in kw:
-        c["payer"] = '"%s"' % kw["payer"]
+        c["payer"] = f'"{kw["payer"]}"'
     if "abate0" in kw:
         c["abate0"] = kw["abate0"]
     if "drought" in kw:
@@ -60,41 +70,51 @@ def to_constants(kw):
 
 def run_netlogo(model, name, consts, every_step=False):
     # metrics list, converters only get pulled when we want the full series
-    metrics = ["ticks"] + list(STOCKS) + (list(CONV) if every_step else [])
-    return nl.run_setup(model, nl.experiment_xml(name, metrics, constants=consts, every_step=every_step), name)
+    metrics = ["ticks"] + list(STOCKS)
+    if every_step:
+        metrics += list(CONV)
+    xml = nl.experiment_xml(name, metrics, constants=consts, every_step=every_step)
+    return nl.run_setup(model, xml, name)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default=MODEL)
-    a = ap.parse_args()
+    args = ap.parse_args()
     worst = 0.0
     rows = []
     for name, kw in SCENARIOS.items():
         # grab the last timestep from both models and diff each stock
-        nl = run_netlogo(a.model, name, to_constants(kw)).iloc[-1]
+        net = run_netlogo(args.model, name, to_constants(kw)).iloc[-1]
         ref = rm.run(**kw).iloc[-1]
         for k, v in STOCKS.items():
-            r, n = float(ref[v]), float(nl[k])
+            r = float(ref[v])
+            n = float(net[k])
             # relative diff, absolute when the reference is basically zero
-            rel = abs(n - r) / max(abs(r), 1e-9) if abs(r) > 1e-6 else abs(n - r)
+            if abs(r) > 1e-6:
+                rel = abs(n - r) / max(abs(r), 1e-9)
+            else:
+                rel = abs(n - r)
             worst = max(worst, rel)
             rows.append((name, k, r, n, rel))
     df = pd.DataFrame(rows, columns=["scenario", "stock", "reference", "netlogo", "rel_diff"])
     pd.set_option("display.width", 160)
     print(df.round(6).to_string(index=False))
-    print("\nworst relative difference over all stocks and scenarios: %.3e" % worst)
+    print(f"\nworst relative difference over all stocks and scenarios: {worst:.3e}")
+
     # time-series check for the base scenario, compare every recorded step
-    nl = run_netlogo(a.model, "ts", {}, every_step=True)
+    net = run_netlogo(args.model, "ts", {}, every_step=True)
     ref = rm.run()
-    nl = nl.iloc[1:].reset_index(drop=True) if len(nl) == len(ref) + 0 else nl
-    n = min(len(nl), len(ref))
-    print("time series rows: netlogo=%d reference=%d" % (len(nl), len(ref)))
+    if len(net) == len(ref):
+        net = net.iloc[1:].reset_index(drop=True)
+    n = min(len(net), len(ref))
+    print(f"time series rows: netlogo={len(net)} reference={len(ref)}")
     for k, v in {**STOCKS, **CONV}.items():
-        x, y = nl[k].to_numpy(float)[-n:], ref[v].to_numpy(float)[-n:]
+        x = net[k].to_numpy(float)[-n:]
+        y = ref[v].to_numpy(float)[-n:]
         # normalize by the biggest value in the series so small stocks arent noisy
         scale = max(np.abs(y).max(), 1e-9)
-        print("  series %-16s max abs diff / scale = %.2e" % (k, np.abs(x - y).max() / scale))
+        print(f"  series {k:<16} max abs diff / scale = {np.abs(x - y).max() / scale:.2e}")
     ok = worst < 0.01
     print("PASS (<1%)" if ok else "FAIL")
     return 0 if ok else 1

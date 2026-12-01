@@ -9,19 +9,19 @@ import subprocess
 import tempfile
 
 import nl
+from paths import FIG, HERE, MODEL
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.join(HERE, "..")
 SRC = os.path.join(HERE, "snapshot")
-MODEL = os.path.abspath(os.path.join(ROOT, "model", "DataCenterSD.nlogox")).replace("\\", "/")
-FIG = os.path.join(ROOT, "figures")
+MODEL_PATH = os.path.abspath(MODEL).replace("\\", "/")
 # the two configs, snapshot_2 is the big stressed one
-CONFIGS = {"snapshot_1": [], "snapshot_2": ["set size-mw 3550", 'set cooling "evap"', "set drought? true"]}
+CONFIGS = {
+    "snapshot_1": [],
+    "snapshot_2": ["set size-mw 3550", 'set cooling "evap"', "set drought? true"],
+}
 
 
 def main():
-    h = nl.NETLOGO_HOME
-    cp = h + "/app/*"
+    cp = nl.NETLOGO_HOME + "/app/*"
     # compile the snap helper first
     subprocess.run(["javac", "-cp", cp, "Snap.java"], cwd=SRC, check=True)
     base = nl.java_cmd()
@@ -30,8 +30,8 @@ def main():
     with tempfile.TemporaryDirectory() as d:
         for name, cmds in CONFIGS.items():
             # run snap, it prints SNAP_DONE when the png is written
-            r = subprocess.run(jvm + ["-cp", cp + os.pathsep + ".", "Snap", MODEL, d, name] + cmds, cwd=SRC,
-                               capture_output=True, text=True, timeout=300)
+            cmd = jvm + ["-cp", cp + os.pathsep + ".", "Snap", MODEL_PATH, d, name] + cmds
+            r = subprocess.run(cmd, cwd=SRC, capture_output=True, text=True, timeout=300)
             if "SNAP_DONE" not in r.stdout:
                 raise RuntimeError(r.stdout[-2000:] + r.stderr[-2000:])
             shutil.copy(os.path.join(d, name + ".png"), os.path.join(FIG, name + ".png"))

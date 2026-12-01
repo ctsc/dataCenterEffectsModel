@@ -2,13 +2,13 @@
 # notes/model_spec.md exactly. euler integration, all constants come from
 # data/parameters.csv (nothing hard-coded here). this is the test oracle for
 # the netlogo model and for quick cross-checks of experiments
-import math
 import os
-import numpy as np
+
 import pandas as pd
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-PARAM_CSV = os.path.join(HERE, "..", "data", "parameters.csv")
+from paths import DATA
+
+PARAM_CSV = os.path.join(DATA, "parameters.csv")
 
 # named campus sizes used in the experiments, sail comes from the params
 SIZES = {
@@ -36,10 +36,13 @@ def scenario_sizes(p):
 
 
 def run(size=None, t_sign=None, cooling="closed", payer="dc", abate0=None, drought=False,
-        links_on=True, params=None, overrides=None, dt=None, horizon=None, record_every=None):
+        links_on=True, params=None, overrides=None, dt=None, horizon=None,
+        record_every=None):
     # run one sim, returns a dataframe with one row per recorded step.
     # size = target campus MW, overrides = dict of param overrides
-    p = dict(params if params is not None else load_params())
+    if params is None:
+        params = load_params()
+    p = dict(params)
     if overrides:
         p.update(overrides)
     S = p["size_sail"] if size is None else float(size)
@@ -54,7 +57,9 @@ def run(size=None, t_sign=None, cooling="closed", payer="dc", abate0=None, droug
     E, G, C, W, F, P, O = p["E0"], p["G0"], p["C0"], p["W0"], p["F0"], p["P0"], p["O0"]
     nsteps = int(round(horizon / dt))
     # record_every lets you thin out the output rows if you want
-    rec = max(1, int(round((record_every or 1.0) / dt))) if record_every else 1
+    rec = 1
+    if record_every:
+        rec = max(1, int(round(record_every / dt)))
     rows = []
     cum_nb = 0.0
     for k in range(nsteps + 1):
@@ -74,7 +79,9 @@ def run(size=None, t_sign=None, cooling="closed", payer="dc", abate0=None, droug
         RI = 1.0 + share * capex_annual / p["resid_rev_base"]
         demand_base = p["water_base0"] * P / p["P0"]
         demand = demand_base + E * wi
-        drought_on = 1.0 if (drought and p["drought_start"] <= t < p["drought_start"] + p["drought_duration"]) else 0.0
+        drought_on = 0.0
+        if drought and p["drought_start"] <= t < p["drought_start"] + p["drought_duration"]:
+            drought_on = 1.0
         W_eff = W * (1.0 - p["drought_severity"] * drought_on)
         stress = demand / W_eff
         stress_struct = demand / W
@@ -134,4 +141,5 @@ def run(size=None, t_sign=None, cooling="closed", payer="dc", abate0=None, droug
 if __name__ == "__main__":
     # just print a few checkpoints so you can eyeball the run
     df = run()
-    print(df.iloc[[0, 40, 80, 120, 160]][["year", "E", "G", "C", "W", "F", "P", "O", "water_stress", "RI", "H", "m", "nb", "cum_nb"]].round(3).to_string())
+    cols = ["year", "E", "G", "C", "W", "F", "P", "O", "water_stress", "RI", "H", "m", "nb", "cum_nb"]
+    print(df.iloc[[0, 40, 80, 120, 160]][cols].round(3).to_string())

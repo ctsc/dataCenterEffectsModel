@@ -14,7 +14,8 @@ import pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
 # grab the shape defs outta a stock netlogo model, we only need those
-TEMPLATE = os.path.join(os.environ.get("NETLOGO_HOME", "C:/dev/nl704"), "models", "Sample Models", "System Dynamics",
+NETLOGO_HOME = os.environ.get("NETLOGO_HOME", "C:/dev/nl704")
+TEMPLATE = os.path.join(NETLOGO_HOME, "models", "Sample Models", "System Dynamics",
                         "Logistic Growth.nlogox")  # for shape definitions only
 
 # params that dont get sliders, the structure handles em directly
@@ -161,21 +162,27 @@ def slider_xml(name, default, low, high, x, y, step=None, width=200, label=None)
     # thats a round power of ten so the number stays short
     lo = min(low, default)
     hi = max(high, default)
-    lo = 0 if (lo >= 0 and lo < abs(hi)) else lo
+    if 0 <= lo < abs(hi):
+        lo = 0
     hi = hi * 2 if hi > 0 else 1
     if step is None:  # a round power of ten so the slider shows a short number (e.g. 0.001, not 0.000110...)
         step = 10.0 ** math.floor(math.log10(max((hi - lo) / 1000.0, 1e-9)))
-        step = min(step, 10.0 ** math.floor(math.log10(abs(default)) - 2)) if default else step
+        if default:
+            step = min(step, 10.0 ** math.floor(math.log10(abs(default)) - 2))
     return raw_slider(x, y, width, label or name, name, lo, hi, step, default)
 
 
 def plot_xml(x, y, w, h, title, pens, ytitle=""):
     # emit one <plot> widget, pens is a list of (legend, color, expr) triples
-    out = ['    <plot x="%d" autoPlotX="true" yMax="1.0" autoPlotY="true" yAxis="%s" y="%d" xMin="0.0" height="%d" legend="true" '
-           'xMax="20.0" yMin="0.0" width="%d" xAxis="year" display="%s">' % (x, ytitle, y, h, w, title), "      <setup></setup>", "      <update></update>"]
+    out = [f'    <plot x="{x}" autoPlotX="true" yMax="1.0" autoPlotY="true" yAxis="{ytitle}" y="{y}" xMin="0.0" '
+           f'height="{h}" legend="true" xMax="20.0" yMin="0.0" width="{w}" xAxis="year" display="{title}">',
+           "      <setup></setup>",
+           "      <update></update>"]
     for name, color, expr in pens:
-        out.append('      <pen interval="1.0" mode="0" display="%s" color="%d" legend="true">\n        <setup></setup>\n'
-                   '        <update>plotxy ticks %s</update>\n      </pen>' % (name, color, expr))
+        out.append(f'      <pen interval="1.0" mode="0" display="{name}" color="{color}" legend="true">\n'
+                   "        <setup></setup>\n"
+                   f"        <update>plotxy ticks {expr}</update>\n"
+                   "      </pen>")
     out.append("    </plot>")
     return "\n".join(out)
 
@@ -193,11 +200,12 @@ NAVY, BLUE, TEAL, SLATE, PALE = "1F3A5F", "2F6EA5", "2A7F78", "5B7083", "EAF1F8"
 def note_xml(x, y, w, h, text, size=11, bg=None, fg="000000"):
     # a text box widget, bg=None means transparent
     if bg:
-        colors = 'backgroundLight="%d" backgroundDark="%d" textColorLight="%d" textColorDark="%d"' % (argb(bg), argb(bg), argb(fg), argb(fg))
+        b, f = argb(bg), argb(fg)
+        colors = f'backgroundLight="{b}" backgroundDark="{b}" textColorLight="{f}" textColorDark="{f}"'
     else:
         colors = 'backgroundLight="0" backgroundDark="0" textColorLight="-16777216" textColorDark="-1"'
-    return ('    <note x="%d" y="%d" width="%d" height="%d" fontSize="%d" markdown="false" %s>%s</note>'
-            % (x, y, w, h, size, colors, xs.escape(text)))
+    return (f'    <note x="{x}" y="{y}" width="{w}" height="{h}" fontSize="{size}" markdown="false" {colors}>'
+            f"{xs.escape(text)}</note>")
 
 
 def header(x, y, w, text, h=24, bg=BLUE, size=12):
@@ -206,20 +214,21 @@ def header(x, y, w, text, h=24, bg=BLUE, size=12):
 
 
 def raw_slider(x, y, w, label, var, lo, hi, step, default):
-    return ('    <slider x="%d" step="%s" y="%d" max="%s" width="%d" display="%s" height="45" min="%s" '
-            'direction="Horizontal" default="%s" variable="%s"></slider>'
-            % (x, repr(float(step)), y, repr(float(hi)), w, xs.escape(label), repr(float(lo)), repr(float(default)), var))
+    step, hi, lo, default = repr(float(step)), repr(float(hi)), repr(float(lo)), repr(float(default))
+    return (f'    <slider x="{x}" step="{step}" y="{y}" max="{hi}" width="{w}" display="{xs.escape(label)}" '
+            f'height="45" min="{lo}" direction="Horizontal" default="{default}" variable="{var}"></slider>')
 
 
 def button_xml(x, y, w, h, label, cmd, forever=False):
-    d = ' display="%s"' % xs.escape(label) if label else ""
-    return ('    <button x="%d" y="%d" height="%d" disableUntilTicks="%s" forever="%s" kind="Observer" width="%d"%s>%s</button>'
-            % (x, y, h, str(forever).lower(), str(forever).lower(), w, d, cmd))
+    display = f' display="{xs.escape(label)}"' if label else ""
+    fv = str(forever).lower()
+    return (f'    <button x="{x}" y="{y}" height="{h}" disableUntilTicks="{fv}" forever="{fv}" kind="Observer" '
+            f'width="{w}"{display}>{cmd}</button>')
 
 
 def monitor_xml(x, y, w, h, label, expr, size=11, precision=2):
-    return ('    <monitor x="%d" precision="%d" y="%d" height="%d" fontSize="%d" width="%d" display="%s">%s</monitor>'
-            % (x, precision, y, h, size, w, xs.escape(label), expr))
+    return (f'    <monitor x="{x}" precision="{precision}" y="{y}" height="{h}" fontSize="{size}" width="{w}" '
+            f'display="{xs.escape(label)}">{expr}</monitor>')
 
 
 # advanced parameter groups, every csv name has to show up exactly once,
@@ -288,8 +297,9 @@ def starred(P, name):
 
 def label_xml(x, y, w, text, h=18):
     # plain-English caption placed above a control (sliders/choosers/switches must keep their variable name)
-    return ('    <note x="%d" y="%d" width="%d" height="%d" fontSize="11" markdown="false" backgroundLight="0" backgroundDark="0" '
-            'textColorLight="%d" textColorDark="%d">%s</note>' % (x, y, w, h, argb(NAVY), argb("BFD7EE"), xs.escape(text)))
+    return (f'    <note x="{x}" y="{y}" width="{w}" height="{h}" fontSize="11" markdown="false" '
+            f'backgroundLight="0" backgroundDark="0" textColorLight="{argb(NAVY)}" textColorDark="{argb("BFD7EE")}">'
+            f"{xs.escape(text)}</note>")
 
 
 def layout_widgets(P, slider_params):
@@ -318,18 +328,21 @@ def layout_widgets(P, slider_params):
     ch_lab = {"cooling": "Cooling: closed-loop or evaporative", "payer": "Who pays for grid: dc or ratepayer"}
     for i, (var, choices) in enumerate(CHOOSERS.items()):
         w.append(labeled(415 + 72 * i, ch_lab[var]))
-        w.append('    <chooser x="%d" y="%d" height="50" variable="%s" current="0" width="%d" display="%s">\n%s\n    </chooser>' % (
-            LX, 433 + 72 * i, var, LW, var, "\n".join('      <choice type="string" value="%s"></choice>' % c for c in choices)))
+        opts = "\n".join(f'      <choice type="string" value="{c}"></choice>' for c in choices)
+        w.append(f'    <chooser x="{LX}" y="{433 + 72 * i}" height="50" variable="{var}" current="0" width="{LW}" '
+                 f'display="{var}">\n{opts}\n    </chooser>')
     w.append(label_xml(LX, 559, 112, "Drought on?"))
     w.append(label_xml(LX + 118, 559, 112, "Opposition feedback on?", h=32))
-    w.append('    <switch x="%d" y="593" height="35" on="false" variable="drought?" width="112" display="drought?"></switch>' % LX)
-    w.append('    <switch x="%d" y="593" height="35" on="true" variable="links-on?" width="112" display="links-on?"></switch>' % (LX + 118))
+    w.append(f'    <switch x="{LX}" y="593" height="35" on="false" variable="drought?" width="112" '
+             'display="drought?"></switch>')
+    w.append(f'    <switch x="{LX + 118}" y="593" height="35" on="true" variable="links-on?" width="112" '
+             'display="links-on?"></switch>')
     w.append(header(LX, 636, LW, "3   RUN IT", bg=TEAL))
     w.append(button_xml(LX, 664, 112, 40, "", "setup"))
     w.append(button_xml(LX + 118, 664, 112, 40, "", "go", forever=True))
-    w.append('    <view x="%d" wrappingAllowedX="true" y="712" frameRate="30.0" minPycor="0" height="12" showTickCounter="true" '
-             'patchSize="4.0" fontSize="10" wrappingAllowedY="true" width="164" tickCounterLabel="year" maxPycor="0" updateMode="1" '
-             'maxPxcor="39" minPxcor="0"></view>' % LX)
+    w.append(f'    <view x="{LX}" wrappingAllowedX="true" y="712" frameRate="30.0" minPycor="0" height="12" '
+             'showTickCounter="true" patchSize="4.0" fontSize="10" wrappingAllowedY="true" width="164" '
+             'tickCounterLabel="year" maxPycor="0" updateMode="1" maxPxcor="39" minPxcor="0"></view>')
     w.append(note_xml(LX, 738, LW, 240,
                       "QUICK GUIDE\n"
                       "Demo 1: press 'Sail only', then setup, go.\n"
@@ -347,10 +360,14 @@ def layout_widgets(P, slider_params):
              ("Opposition (0 none, 1 high)", "opposition", 2)]
     for i, (lab, expr, pr) in enumerate(heads):
         w.append(monitor_xml(CX + i * 254, 78, 247, 54, lab, expr, size=14, precision=pr))
-    more = [("Year (0 to 20)", "ticks", 2), ("Data center power running (MW)", "energized-mw", 0),
-            ("Power connected to the grid (MW)", "grid-mw", 0), ("Net benefit this year ($ per household)", "net-benefit", 0),
-            ("Electric rate index (1.0 = no increase)", "rate-index", 3), ("Housing cost index (1.0 = today)", "housing-index", 3),
-            ("Permit speed (1.0 = normal)", "permit-factor", 2), ("County population (people)", "population", 0)]
+    more = [("Year (0 to 20)", "ticks", 2),
+            ("Data center power running (MW)", "energized-mw", 0),
+            ("Power connected to the grid (MW)", "grid-mw", 0),
+            ("Net benefit this year ($ per household)", "net-benefit", 0),
+            ("Electric rate index (1.0 = no increase)", "rate-index", 3),
+            ("Housing cost index (1.0 = today)", "housing-index", 3),
+            ("Permit speed (1.0 = normal)", "permit-factor", 2),
+            ("County population (people)", "population", 0)]
     for i, (lab, expr, pr) in enumerate(more):
         w.append(monitor_xml(CX + (i % 4) * 254, 138 + (i // 4) * 54, 247, 50, lab, expr, size=11, precision=pr))
     # ---- plots (2 x 3, grouped by area) ----
@@ -359,15 +376,18 @@ def layout_widgets(P, slider_params):
     px, py, pw, ph, gap = CX, 278, 500, 215, 5
     # pens are (legend, color, expression), colors are netlogo's packed ints
     spec = [
-        (PLOT_TITLES["load"], [("signed", -7500403, "contracted-mw"), ("on the grid", -955883, "grid-mw"), ("running", -13345367, "energized-mw")], "MW"),
-        (PLOT_TITLES["water"], [("with drought", -2674135, "water-stress"), ("no drought", -13791810, "stress-struct")], "ratio"),
-        (PLOT_TITLES["fiscal"], [("county budget", -13345367, "net-fiscal")], "$ million"),
-        (PLOT_TITLES["prices"], [("electric rate", -955883, "rate-index"), ("housing cost", -10899396, "housing-index")], "index"),
-        (PLOT_TITLES["opp"], [("opposition", -2674135, "opposition"), ("permit speed", -13791810, "permit-factor")], "level"),
-        (PLOT_TITLES["benefit"], [("net benefit", -10899396, "net-benefit")], "$ / yr"),
+        ("load", [("signed", -7500403, "contracted-mw"), ("on the grid", -955883, "grid-mw"),
+                  ("running", -13345367, "energized-mw")], "MW"),
+        ("water", [("with drought", -2674135, "water-stress"), ("no drought", -13791810, "stress-struct")], "ratio"),
+        ("fiscal", [("county budget", -13345367, "net-fiscal")], "$ million"),
+        ("prices", [("electric rate", -955883, "rate-index"), ("housing cost", -10899396, "housing-index")], "index"),
+        ("opp", [("opposition", -2674135, "opposition"), ("permit speed", -13791810, "permit-factor")], "level"),
+        ("benefit", [("net benefit", -10899396, "net-benefit")], "$ / yr"),
     ]
-    for i, (title, pens, yl) in enumerate(spec):
-        w.append(plot_xml(px + (i % 2) * (pw + 10), py + (i // 2) * (ph + gap), pw, ph, title, pens, yl))
+    for i, (key, pens, yl) in enumerate(spec):
+        x = px + (i % 2) * (pw + 10)
+        y = py + (i // 2) * (ph + gap)
+        w.append(plot_xml(x, y, pw, ph, PLOT_TITLES[key], pens, yl))
     # ---- advanced parameters, below the fold ----
     ay = 1005
     w.append(header(10, ay, 1250, "ADVANCED PARAMETERS (scroll down to here; not needed for the demo).   "
@@ -410,9 +430,10 @@ def build(dt, out_path):
 
     # ----- experiments come from experiments/*.xml via --setup-file -----
     # setup clears + inits the sd modeler, go runs until the horizon tick
+    horizon = int(float(P["horizon"]["value"]))
     code = ("; Generated by model/build_nlogox.py from notes/model_spec.md. Do not edit by hand; edit the generator.\n\n"
             "to setup\n  clear-all\n  system-dynamics-setup\n  update-plots\nend\n\n"
-            "to go\n  if ticks >= %s [ stop ]\n  system-dynamics-go\n  update-plots\nend\n\n" % int(float(P["horizon"]["value"]))
+            f"to go\n  if ticks >= {horizon} [ stop ]\n  system-dynamics-go\n  update-plots\nend\n\n"
             + HELPERS)
 
     # ----- system dynamics block -----
@@ -420,21 +441,21 @@ def build(dt, out_path):
     sd = []
     # emit each stock first
     for name, init, neg, x, yy in STOCKS:
-        sd.append('    <stock name="%s" allowNegative="%s" x="%d" y="%d">%s</stock>' % (name, str(neg).lower(), x, yy, xs.escape(init)))
+        sd.append(f'    <stock name="{name}" allowNegative="{str(neg).lower()}" x="{x}" y="{yy}">{xs.escape(init)}</stock>')
         figs.append(("stock", name))
     # each rate needs a reservoir, placed just left+below its target stock
     reservoirs = []
+    stock_pos = {s[0]: (s[3], s[4]) for s in STOCKS}
     for i, (name, f, tgt, biv) in enumerate(RATES):
-        t = [s for s in STOCKS if s[0] == tgt][0]
-        rx, ry = t[3] - 90, t[4] + 70
+        sx, sy = stock_pos[tgt]
+        rx, ry = sx - 90, sy + 70
         reservoirs.append((rx, ry))
-        sd.append('    <reservoir x="%d" y="%d"></reservoir>' % (rx, ry))
-        figs.append(("reservoir", "res-%d" % i))
+        sd.append(f'    <reservoir x="{rx}" y="{ry}"></reservoir>')
+        figs.append(("reservoir", f"res-{i}"))
     # build the name -> figure-index map, rates and converters get appended after
     idx = {}
     for i, (k, n) in enumerate(figs):
         idx[n] = i
-    nstock_res = len(figs)
     for i, (name, f, tgt, biv) in enumerate(RATES):
         idx[name] = len(figs)
         figs.append(("rate", name))
@@ -446,14 +467,14 @@ def build(dt, out_path):
 
     # now write the rate + converter elements themselves
     for i, (name, f, tgt, biv) in enumerate(RATES):
-        start = idx["res-%d" % i]
+        start = idx[f"res-{i}"]
         end = idx[tgt]
-        a, b = (start, end)
-        sd.append('    <rate name="%s" bivalent="%s" startFigure="%d" endFigure="%d">%s</rate>' % (name, str(biv).lower(), a, b, xs.escape(f)))
+        sd.append(f'    <rate name="{name}" bivalent="{str(biv).lower()}" startFigure="{start}" endFigure="{end}">'
+                  f"{xs.escape(f)}</rate>")
     for name, f, x, yy in CONVERTERS:
-        sd.append('    <converter name="%s" x="%d" y="%d">%s</converter>' % (name, x, yy, xs.escape(f)))
+        sd.append(f'    <converter name="{name}" x="{x}" y="{yy}">{xs.escape(f)}</converter>')
     # dt-step is a fixed converter holding the timestep
-    sd.append('    <converter name="dt-step" x="1440" y="130">%s</converter>' % repr(float(dt)))
+    sd.append(f'    <converter name="dt-step" x="1440" y="130">{float(dt)!r}</converter>')
 
     # bindings: figure -> figure for every variable a formula references
     known = set(stock_names) | set(rate_names) | set(conv_names)
@@ -469,15 +490,26 @@ def build(dt, out_path):
                 continue
             bindings.append((idx[r], idx[consumer]))
     for a, b in bindings:
-        sd.append('    <binding startFigure="%d" endFigure="%d"></binding>' % (a, b))
+        sd.append(f'    <binding startFigure="{a}" endFigure="{b}"></binding>')
 
     # ----- assemble the file, steal the turtle shapes from the template -----
-    tpl = open(TEMPLATE, encoding="utf-8").read()
-    shapes = tpl[tpl.index("  <turtleShapes>"): tpl.index("  <systemDynamics")]
-    xml = ['<?xml version="1.0" encoding="utf-8"?>', '<model version="NetLogo 7.0.4" snapToGrid="false">',
-           "  <code>" + xs.escape(code) + "</code>", "  <widgets>"] + w + ["  </widgets>",
-           "  <info><![CDATA[" + INFO + "]]></info>", shapes.rstrip(), '  <systemDynamics dt="%s">' % repr(float(dt))] + sd + [
-        "  </systemDynamics>", "  <previewCommands>need-to-manually-make-preview-for-this-model</previewCommands>", "</model>", ""]
+    with open(TEMPLATE, encoding="utf-8") as fh:
+        tpl = fh.read()
+    shapes = tpl[tpl.index("  <turtleShapes>"):tpl.index("  <systemDynamics")]
+    xml = ['<?xml version="1.0" encoding="utf-8"?>',
+           '<model version="NetLogo 7.0.4" snapToGrid="false">',
+           "  <code>" + xs.escape(code) + "</code>",
+           "  <widgets>"]
+    xml += w
+    xml += ["  </widgets>",
+            "  <info><![CDATA[" + INFO + "]]></info>",
+            shapes.rstrip(),
+            f'  <systemDynamics dt="{float(dt)!r}">']
+    xml += sd
+    xml += ["  </systemDynamics>",
+            "  <previewCommands>need-to-manually-make-preview-for-this-model</previewCommands>",
+            "</model>",
+            ""]
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as fh:
         fh.write("\n".join(xml))

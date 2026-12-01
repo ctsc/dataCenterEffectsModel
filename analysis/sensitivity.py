@@ -11,25 +11,27 @@ import os
 import sys
 
 import matplotlib
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from scipy.stats import qmc
+
+import reference_model as rm
+import vlog
+from paths import DATA, EXP, FIG, MODEL
+
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
-from scipy.stats import qmc  # noqa: E402
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-import reference_model as rm  # noqa: E402
-import vlog  # noqa: E402
-
-ROOT = os.path.join(HERE, "..")
-EXP = os.path.join(ROOT, "experiments")
-FIG = os.path.join(ROOT, "figures")
 # the 4 outputs we care about ranking params by
-OUTS = {"cum_nb": "cumulative net benefit ($/household, 20 yr)", "peak_stress": "peak water stress",
-        "O_end": "opposition at year 20", "F_end": "cumulative net fiscal impact, year 20 ($M)"}
+OUTS = {
+    "cum_nb": "cumulative net benefit ($/household, 20 yr)",
+    "peak_stress": "peak water stress",
+    "O_end": "opposition at year 20",
+    "F_end": "cumulative net fiscal impact, year 20 ($M)",
+}
 SKIP = {"dt", "horizon", "d_open0"}  # d_open0 is derived from O0 and moves with it
-N_LHS, TOP_K = 400, 8
+N_LHS = 400
+TOP_K = 8
 
 
 def overrides_for(name, value):
@@ -42,8 +44,17 @@ def overrides_for(name, value):
 
 def summarize(df):
     # pull the headline numbers out of one run
-    r = df.iloc[-1]
-    return dict(cum_nb=float(r.cum_nb), peak_stress=float(df.water_stress.max()), O_end=float(r.O), F_end=float(r.F))
+    last = df.iloc[-1]
+    return {
+        "cum_nb": float(last.cum_nb),
+        "peak_stress": float(df.water_stress.max()),
+        "O_end": float(last.O),
+        "F_end": float(last.F),
+    }
+
+
+def rel_diff(a, b):
+    return abs(a - b) / max(abs(b), 1e-9)
 
 
 def oat(params, table):
@@ -52,16 +63,26 @@ def oat(params, table):
     rows = []
     for _, t in table.iterrows():
         n = t["name"]
-        if n in SKIP or float(t.low) == float(t.high):
+        low, high = float(t.low), float(t.high)
+        if n in SKIP or low == high:
             continue
-        res = {lv: summarize(rm.run(params=params, overrides=overrides_for(n, float(t[lv])))) for lv in ("low", "high")}
-        row = dict(parameter=n, source=t.source, assumption="ASSUMPTION" in str(t.source), base_value=float(t.value),
-                   low=float(t.low), high=float(t.high))
+        lo = summarize(rm.run(params=params, overrides=overrides_for(n, low)))
+        hi = summarize(rm.run(params=params, overrides=overrides_for(n, high)))
+        row = {
+            "parameter": n,
+            "source": t.source,
+            "assumption": "ASSUMPTION" in str(t.source),
+            "base_value": float(t.value),
+            "low": low,
+            "high": high,
+        }
         for k in OUTS:
-            row["%s_low" % k], row["%s_high" % k] = res["low"][k], res["high"][k]
-            row["%s_swing" % k] = abs(res["high"][k] - res["low"][k])
+            row[k + "_low"] = lo[k]
+            row[k + "_high"] = hi[k]
+            row[k + "_swing"] = abs(hi[k] - lo[k])
         # did the sign of net benefit flip at either end or vs base
-        row["cum_nb_sign_flip"] = (res["low"]["cum_nb"] > 0) != (res["high"]["cum_nb"] > 0) or (res["low"]["cum_nb"] > 0) != (base["cum_nb"] > 0)
+        lo_pos = lo["cum_nb"] > 0
+        row["cum_nb_sign_flip"] = lo_pos != (hi["cum_nb"] > 0) or lo_pos != (base["cum_nb"] > 0)
         rows.append(row)
     # rank by how much cum_nb swings, biggest first
     df = pd.DataFrame(rows).sort_values("cum_nb_swing", ascending=False).reset_index(drop=True)
@@ -74,13 +95,15 @@ def lhs(params, table, top):
     t = table.set_index("name").loc[top]
     u = qmc.LatinHypercube(d=len(top), seed=42).random(N_LHS)
     # scale the unit hypercube samples into each params low-high range
-    vals = t.low.astype(float).to_numpy() + u * (t.high.astype(float) - t.low.astype(float)).to_numpy()
+    low = t.low.astype(float)
+    span = t.high.astype(float) - low
+    samples = low.to_numpy() + u * span.to_numpy()
     rows = []
-    for v in vals:
+    for sample in samples:
         o = {}
-        for n, x in zip(top, v):
+        for n, x in zip(top, sample):
             o.update(overrides_for(n, float(x)))
-        row = dict(zip(top, v))
+        row = dict(zip(top, sample))
         row.update(summarize(rm.run(params=params, overrides=o)))
         rows.append(row)
     return pd.DataFrame(rows)
@@ -91,15 +114,17 @@ def tornado(base, df, path, k=15):
     d = df.head(k).iloc[::-1]
     fig, ax = plt.subplots(figsize=(9, 6.2))
     y = np.arange(len(d))
-    lo, hi = d.cum_nb_low - base["cum_nb"], d.cum_nb_high - base["cum_nb"]
+    lo = d.cum_nb_low - base["cum_nb"]
+    hi = d.cum_nb_high - base["cum_nb"]
     ax.barh(y, lo, color="#0072B2", label="parameter at low value")
     ax.barh(y, hi, color="#E69F00", label="parameter at high value")
     ax.axvline(0, color="#222222", lw=1)
     ax.axvline(-base["cum_nb"], color="#D55E00", lw=1.4, ls="--", label="net benefit = 0 (break-even)")
-    ax.set_yticks(y, ["%s%s" % (p, " *" if a else "") for p, a in zip(d.parameter, d.assumption)], fontsize=11)
+    labels = [p + (" *" if a else "") for p, a in zip(d.parameter, d.assumption)]
+    ax.set_yticks(y, labels, fontsize=11)
     ax.set_xlabel("change in 20-year cumulative net benefit from base case ($ per household)", fontsize=11)
-    ax.set_title("Sensitivity of cumulative net benefit, Sail base case (base = %.0f $/household)\n* = ASSUMPTION parameter"
-                 % base["cum_nb"], fontsize=12)
+    ax.set_title(f"Sensitivity of cumulative net benefit, Sail base case (base = {base['cum_nb']:.0f} $/household)\n"
+                 "* = ASSUMPTION parameter", fontsize=12)
     ax.legend(loc="upper center", bbox_to_anchor=(0.45, -0.1), ncol=3, fontsize=10, frameon=False)
     ax.grid(axis="x", color="#dddddd")
     ax.set_axisbelow(True)
@@ -112,25 +137,32 @@ def netlogo_spot(params, table, df):
     # re-run the top 3 params at their high value inside netlogo headless and
     # check the reference model agrees
     import nl
-    model = os.path.join(ROOT, "model", "DataCenterSD.nlogox")
     metrics = ["ticks", "cumulative-nb", "opposition", "net-fiscal"]
     rows = []
     for _, r in df.head(3).iterrows():
         o = overrides_for(r.parameter, r.high)
-        consts = {k.replace("_", "-").lower(): v for k, v in o.items()}
-        n = nl.run_setup(model, nl.experiment_xml("spot", metrics, constants=consts, steps=2000), "spot").iloc[-1]
+        consts = {}
+        for k, v in o.items():
+            consts[k.replace("_", "-").lower()] = v
+        xml = nl.experiment_xml("spot", metrics, constants=consts, steps=2000)
+        n = nl.run_setup(MODEL, xml, "spot").iloc[-1]
         ref = rm.run(params=params, overrides=o).iloc[-1]
-        diff = max(abs(float(n["cumulative-nb"]) - ref.cum_nb) / max(abs(ref.cum_nb), 1e-9),
-                   abs(float(n["opposition"]) - ref.O) / max(abs(ref.O), 1e-9),
-                   abs(float(n["net-fiscal"]) - ref.F) / max(abs(ref.F), 1e-9))
-        rows.append(dict(setting="%s = %g" % (r.parameter, r.high), netlogo_cum_nb=float(n["cumulative-nb"]),
-                         reference_cum_nb=float(ref.cum_nb), worst_rel_diff=diff))
+        net_nb = float(n["cumulative-nb"])
+        diff = max(rel_diff(net_nb, ref.cum_nb),
+                   rel_diff(float(n["opposition"]), ref.O),
+                   rel_diff(float(n["net-fiscal"]), ref.F))
+        rows.append({
+            "setting": f"{r.parameter} = {r.high:g}",
+            "netlogo_cum_nb": net_nb,
+            "reference_cum_nb": float(ref.cum_nb),
+            "worst_rel_diff": diff,
+        })
     return pd.DataFrame(rows)
 
 
 def main():
     params = rm.load_params()
-    table = pd.read_csv(os.path.join(ROOT, "data", "parameters.csv"))
+    table = pd.read_csv(os.path.join(DATA, "parameters.csv"))
     base, df = oat(params, table)
     df.to_csv(os.path.join(EXP, "sensitivity_results.csv"), index=False)
     tornado(base, df, os.path.join(FIG, "tornado.png"))
@@ -138,39 +170,56 @@ def main():
     top = list(df[df.assumption].parameter.head(TOP_K))  # uncertainty only: policy levers and sourced values excluded
     L = lhs(params, table, top)
     L.to_csv(os.path.join(EXP, "sensitivity_lhs.csv"), index=False)
-    spot = None if "--no-netlogo" in sys.argv else netlogo_spot(params, table, df)
-    if spot is not None:
+    spot = None
+    if "--no-netlogo" not in sys.argv:
+        spot = netlogo_spot(params, table, df)
         spot.to_csv(os.path.join(EXP, "sensitivity_netlogo_spot.csv"), index=False)
 
     # build the markdown writeup for the validation log
-    b = ["One-at-a-time sweeps of all %d parameters with a low/high range (Python reference model, decision D14), Sail base case. "
-         "Base case: cumulative net benefit %.0f $/household, peak water stress %.3f, final opposition %.3f, year-20 net fiscal impact %.0f $M. "
-         "Ranked by the swing in cumulative net benefit. Full table: `experiments/sensitivity_results.csv`; chart: `figures/tornado.png`."
-         % (len(df), base["cum_nb"], base["peak_stress"], base["O_end"], base["F_end"]), "",
+    b = [f"One-at-a-time sweeps of all {len(df)} parameters with a low/high range "
+         "(Python reference model, decision D14), Sail base case. "
+         f"Base case: cumulative net benefit {base['cum_nb']:.0f} $/household, "
+         f"peak water stress {base['peak_stress']:.3f}, final opposition {base['O_end']:.3f}, "
+         f"year-20 net fiscal impact {base['F_end']:.0f} $M. "
+         "Ranked by the swing in cumulative net benefit. "
+         "Full table: `experiments/sensitivity_results.csv`; chart: `figures/tornado.png`.",
+         "",
          "| Rank | Parameter | Type | Low / high | cum. NB at low | cum. NB at high | swing | sign flips? | final O low / high |",
          "|---|---|---|---|---|---|---|---|---|"]
     for r in df.head(15).itertuples():
-        b.append("| %d | %s | %s | %g / %g | %.0f | %.0f | %.0f | %s | %.3f / %.3f |" % (
-            r.rank, r.parameter, "ASSUMPTION" if r.assumption else "sourced", r.low, r.high, r.cum_nb_low, r.cum_nb_high,
-            r.cum_nb_swing, "yes" if r.cum_nb_sign_flip else "no", r.O_end_low, r.O_end_high))
+        kind = "ASSUMPTION" if r.assumption else "sourced"
+        flips = "yes" if r.cum_nb_sign_flip else "no"
+        b.append(f"| {r.rank} | {r.parameter} | {kind} | {r.low:g} / {r.high:g} | {r.cum_nb_low:.0f} | "
+                 f"{r.cum_nb_high:.0f} | {r.cum_nb_swing:.0f} | {flips} | {r.O_end_low:.3f} / {r.O_end_high:.3f} |")
     flips = df[df.cum_nb_sign_flip].parameter.tolist()
     # share of lhs samples where net benefit comes out positive
     pos = (L.cum_nb > 0).mean()
-    b += ["", "Parameters whose low or high value alone flips the sign of cumulative net benefit: %s." % (", ".join(flips) or "none"),
-          "", "Latin hypercube (%d samples, seed 42) over the top %d ASSUMPTION parameters jointly (%s; sourced values and policy levers held at base): cumulative net benefit is positive in %.0f%% of samples "
-          "(median %.0f, 5th-95th percentile %.0f to %.0f $/household). Peak water stress stays below %.3f in every sample."
-          % (N_LHS, TOP_K, ", ".join(top), 100 * pos, L.cum_nb.median(), L.cum_nb.quantile(0.05), L.cum_nb.quantile(0.95), L.peak_stress.max()),
-          "", "Honest reading: the sign of net benefit for Sail is not robust. It is driven mostly by judgement parameters (ASSUMPTION) "
-          "that no public data pins down, so the report presents net benefit as conditional on these values, not as a forecast."]
+    b += ["",
+          f"Parameters whose low or high value alone flips the sign of cumulative net benefit: {', '.join(flips) or 'none'}.",
+          "",
+          f"Latin hypercube ({N_LHS} samples, seed 42) over the top {TOP_K} ASSUMPTION parameters jointly "
+          f"({', '.join(top)}; sourced values and policy levers held at base): "
+          f"cumulative net benefit is positive in {100 * pos:.0f}% of samples "
+          f"(median {L.cum_nb.median():.0f}, 5th-95th percentile {L.cum_nb.quantile(0.05):.0f} to "
+          f"{L.cum_nb.quantile(0.95):.0f} $/household). "
+          f"Peak water stress stays below {L.peak_stress.max():.3f} in every sample.",
+          "",
+          "Honest reading: the sign of net benefit for Sail is not robust. It is driven mostly by judgement "
+          "parameters (ASSUMPTION) "
+          "that no public data pins down, so the report presents net benefit as conditional on these values, "
+          "not as a forecast."]
     if spot is not None:
         b += ["", "NetLogo spot checks (top 3 parameters at their high value, NetLogo 7.0.4 headless vs reference):", "",
               "| Setting | NetLogo cum. NB | Reference cum. NB | worst rel. diff (cum NB, O, F) |", "|---|---|---|---|"]
-        b += ["| %s | %.3f | %.3f | %.1e |" % tuple(r) for r in spot.itertuples(index=False)]
-        b.append("\nSpot checks %s (criterion 1e-6)." % ("PASS" if spot.worst_rel_diff.max() < 1e-6 else "FAIL"))
+        for r in spot.itertuples(index=False):
+            b.append(f"| {r.setting} | {r.netlogo_cum_nb:.3f} | {r.reference_cum_nb:.3f} | {r.worst_rel_diff:.1e} |")
+        verdict = "PASS" if spot.worst_rel_diff.max() < 1e-6 else "FAIL"
+        b.append(f"\nSpot checks {verdict} (criterion 1e-6).")
     vlog.write_section("5.5", "Sensitivity analysis", "\n".join(b))
-    print(df[["rank", "parameter", "assumption", "cum_nb_low", "cum_nb_high", "cum_nb_swing", "cum_nb_sign_flip"]].head(20).to_string(index=False))
+    cols = ["rank", "parameter", "assumption", "cum_nb_low", "cum_nb_high", "cum_nb_swing", "cum_nb_sign_flip"]
+    print(df[cols].head(20).to_string(index=False))
     print("base", base)
-    print("LHS positive share %.3f" % pos)
+    print(f"LHS positive share {pos:.3f}")
     if spot is not None:
         print(spot.to_string(index=False))
 
