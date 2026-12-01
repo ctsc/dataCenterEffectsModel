@@ -152,7 +152,7 @@ Parameters come from public data listed in data/sources.md (Project Sail fiscal 
 """
 
 
-def slider_xml(name, default, low, high, x, y, step=None):
+def slider_xml(name, default, low, high, x, y, step=None, width=200, label=None):
     lo = min(low, default)
     hi = max(high, default)
     lo = 0 if (lo >= 0 and lo < abs(hi)) else lo
@@ -160,9 +160,7 @@ def slider_xml(name, default, low, high, x, y, step=None):
     if step is None:  # a round power of ten so the slider shows a short number (e.g. 0.001, not 0.000110...)
         step = 10.0 ** math.floor(math.log10(max((hi - lo) / 1000.0, 1e-9)))
         step = min(step, 10.0 ** math.floor(math.log10(abs(default)) - 2)) if default else step
-    return ('    <slider x="%d" step="%s" y="%d" max="%s" width="200" display="%s" height="45" min="%s" '
-            'direction="Horizontal" default="%s" variable="%s"></slider>' % (x, repr(step), y, repr(float(hi)), name, repr(float(lo)),
-                                                                            repr(float(default)), name))
+    return raw_slider(x, y, width, label or name, name, lo, hi, step, default)
 
 
 def plot_xml(x, y, w, h, title, pens, ytitle=""):
@@ -175,6 +173,210 @@ def plot_xml(x, y, w, h, title, pens, ytitle=""):
     return "\n".join(out)
 
 
+# ---- interface layout ------------------------------------------------------------------------------------
+def argb(h):
+    v = int(h.lstrip("#"), 16) | 0xFF000000
+    return v - (1 << 32) if v >= 1 << 31 else v
+
+
+NAVY, BLUE, TEAL, SLATE, PALE = "1F3A5F", "2F6EA5", "2A7F78", "5B7083", "EAF1F8"
+
+
+def note_xml(x, y, w, h, text, size=11, bg=None, fg="000000"):
+    if bg:
+        colors = 'backgroundLight="%d" backgroundDark="%d" textColorLight="%d" textColorDark="%d"' % (argb(bg), argb(bg), argb(fg), argb(fg))
+    else:
+        colors = 'backgroundLight="0" backgroundDark="0" textColorLight="-16777216" textColorDark="-1"'
+    return ('    <note x="%d" y="%d" width="%d" height="%d" fontSize="%d" markdown="false" %s>%s</note>'
+            % (x, y, w, h, size, colors, xs.escape(text)))
+
+
+def header(x, y, w, text, h=24, bg=BLUE, size=12):
+    return note_xml(x, y, w, h, text, size=size, bg=bg, fg="FFFFFF")
+
+
+def raw_slider(x, y, w, label, var, lo, hi, step, default):
+    return ('    <slider x="%d" step="%s" y="%d" max="%s" width="%d" display="%s" height="45" min="%s" '
+            'direction="Horizontal" default="%s" variable="%s"></slider>'
+            % (x, repr(float(step)), y, repr(float(hi)), w, xs.escape(label), repr(float(lo)), repr(float(default)), var))
+
+
+def button_xml(x, y, w, h, label, cmd, forever=False):
+    d = ' display="%s"' % xs.escape(label) if label else ""
+    return ('    <button x="%d" y="%d" height="%d" disableUntilTicks="%s" forever="%s" kind="Observer" width="%d"%s>%s</button>'
+            % (x, y, h, str(forever).lower(), str(forever).lower(), w, d, cmd))
+
+
+def monitor_xml(x, y, w, h, label, expr, size=11, precision=2):
+    return ('    <monitor x="%d" precision="%d" y="%d" height="%d" fontSize="%d" width="%d" display="%s">%s</monitor>'
+            % (x, precision, y, h, size, w, xs.escape(label), expr))
+
+
+# advanced parameter groups (every csv name must appear exactly once; checked in layout_widgets)
+ADV_COLUMNS = [
+    [("CAMPUS SIZES (MW)", ["size_sail", "size_bridgeport", "size_pegasus", "size_peach"]),
+     ("COUNTY FINANCES", ["rev_per_MW", "county_share", "T_abate", "svc_cost_per_MW", "percap_cost", "relief_share", "levy_base"])],
+    [("ELECTRICITY AND GRID", ["D_grid", "tau_energize", "cost_per_MW", "carry_charge", "resid_rev_base", "share_dc_pays",
+                               "share_ratepayer_pays", "elec_price", "hh_kwh"]),
+     ("HOUSEHOLD COST VALUATION", ["house_cost_base", "shortage_cost", "ql_cost"])],
+    [("WATER AND DROUGHT", ["W0", "water_base0", "water_cap", "wi_closed", "wi_evap", "ws_trigger", "ws_target", "D_water",
+                            "drought_start", "drought_duration", "drought_severity"])],
+    [("POPULATION AND HOUSING", ["P0", "g_pop", "hh_size", "jobs_per_MW", "job_multiplier", "newhh_per_job", "hou_elast", "k_prox", "s_hm"])],
+    [("OPPOSITION AND PERMITTING", ["O0", "d_open0", "a_c", "a_w", "a_e", "a_h", "a_r", "ws_opp", "tau_O", "s_perm", "m_max"])],
+]
+
+PLOT_TITLES = {
+    "load": "Power: MW signed, on the grid, and running",
+    "water": "Water: demand / supply (above 1 = shortage)",
+    "fiscal": "County budget: running total of tax gain minus costs, $ millions",
+    "prices": "Prices: electric rate and housing cost (1.0 = no change)",
+    "opp": "Community: opposition (0-1) and permit speed (1.0 = normal)",
+    "benefit": "Bottom line: yearly gain or loss per household, $ per year",
+}
+
+# plain-English slider labels for the advanced parameters (keys are the csv names)
+LABELS = {
+    "size_sail": "Project Sail size (MW)", "size_bridgeport": "Bridgeport size (MW)",
+    "size_pegasus": "Pegasus size (MW)", "size_peach": "Peach size (MW)",
+    "rev_per_MW": "Tax revenue per MW ($M/yr)", "county_share": "County's share of tax (0-1)",
+    "T_abate": "Years until tax break ends", "svc_cost_per_MW": "County service cost/MW ($M/yr)",
+    "percap_cost": "Cost per new resident ($/yr)", "relief_share": "Share of tax given as relief",
+    "levy_base": "Current property tax levy ($M)",
+    "D_grid": "Years to build grid capacity", "tau_energize": "Years to switch on power",
+    "cost_per_MW": "Grid cost per MW ($M)", "carry_charge": "Yearly charge on grid cost",
+    "resid_rev_base": "Home electric revenue ($M/yr)", "share_dc_pays": "Home share if data center pays",
+    "share_ratepayer_pays": "Home share if homes pay", "elec_price": "Home electric price (cents/kWh)",
+    "hh_kwh": "Home electricity use (kWh/yr)",
+    "house_cost_base": "Yearly housing cost ($/home)", "shortage_cost": "Water shortage cost ($/home)",
+    "ql_cost": "Noise/rural-feel cost ($/home)",
+    "W0": "Water supply today (MGD)", "water_base0": "County water use today (MGD)",
+    "water_cap": "Max water permit (MGD)", "wi_closed": "Water use per MW, closed (MGD)",
+    "wi_evap": "Water use per MW, evap (MGD)", "ws_trigger": "Stress that triggers expansion",
+    "ws_target": "Stress utility plans for", "D_water": "Years to add water supply",
+    "drought_start": "Drought starts (year)", "drought_duration": "Drought length (years)",
+    "drought_severity": "Water lost in drought (0-1)",
+    "P0": "Population today (people)", "g_pop": "Normal growth per year",
+    "hh_size": "People per household", "jobs_per_MW": "Jobs per MW",
+    "job_multiplier": "Extra jobs per direct job", "newhh_per_job": "New households per job",
+    "hou_elast": "Housing cost vs. population", "k_prox": "Housing cost rise per GW",
+    "s_hm": "Move-ins vs. housing cost",
+    "O0": "Opposition today (0-1)", "d_open0": "Starting opposition pressure",
+    "a_c": "Pressure: construction per GW", "a_w": "Pressure: water stress",
+    "a_e": "Pressure: higher electric rates", "a_h": "Pressure: higher housing cost",
+    "a_r": "Relief that eases opposition", "ws_opp": "Water stress people tolerate",
+    "tau_O": "Years for opinion to shift", "s_perm": "Opposition slows permits by",
+    "m_max": "Max permit speed-up",
+}
+STAR = "★ "
+DATA_SOURCE = re.compile(r"^(proposal / )?S\d")  # csv source column cites a public source (S-number)
+
+
+def starred(P, name):
+    return bool(DATA_SOURCE.match(str(P[name]["source"])))
+
+
+def label_xml(x, y, w, text, h=18):
+    # plain-English caption placed above a control (sliders/choosers/switches must keep their variable name)
+    return ('    <note x="%d" y="%d" width="%d" height="%d" fontSize="11" markdown="false" backgroundLight="0" backgroundDark="0" '
+            'textColorLight="%d" textColorDark="%d">%s</note>' % (x, y, w, h, argb(NAVY), argb("BFD7EE"), xs.escape(text)))
+
+
+def layout_widgets(P, slider_params):
+    w = []
+    LX, LW = 10, 230           # left control panel
+    CX, CW = 250, 1010         # results area
+    # ---- banner ----
+    w.append(header(10, 10, 1250, "COWETA COUNTY DATA CENTERS: 20-YEAR IMPACT MODEL   (system dynamics; 1 tick = 1 year)",
+                    h=32, bg=NAVY, size=16))
+    # ---- left: 1 scenario, 2 settings, 3 run ----
+    w.append(header(LX, 50, LW, "1   PICK A SCENARIO", bg=BLUE))
+    w.append(button_xml(LX, 78, LW, 30, "Sail only (900 MW)", "presets-sail"))
+    w.append(button_xml(LX, 112, LW, 30, "Sail + Bridgeport + Pegasus (2,850 MW)", "presets-sail-bridgeport-pegasus"))
+    w.append(button_xml(LX, 146, LW, 30, "All four campuses (3,550 MW)", "presets-all-four"))
+    w.append(header(LX, 186, LW, "2   ADJUST SETTINGS", bg=BLUE))
+    # each control gets a plain-English label above it; NetLogo requires the widget itself to show the variable name
+    def labeled(y, text):
+        return label_xml(LX, y, LW, text)
+    w.append(labeled(214, "Total campus size (MW)"))
+    w.append(raw_slider(LX, 232, LW, "size-mw", "size-mw", 0, 4000, 50, float(P["size_sail"]["value"])))
+    w.append(labeled(281, "Years to sign contracts"))
+    w.append(raw_slider(LX, 299, LW, "t-sign", "t-sign", 1, 20, 0.5, float(P["t_sign"]["value"])))
+    w.append(labeled(348, STAR + "Starting tax break (0-1)"))
+    w.append(raw_slider(LX, 366, LW, "abate0", "abate0", 0, 1, 0.001, float(P["abate0"]["value"])))
+    ch_lab = {"cooling": "Cooling: closed-loop or evaporative", "payer": "Who pays for grid: dc or ratepayer"}
+    for i, (var, choices) in enumerate(CHOOSERS.items()):
+        w.append(labeled(415 + 72 * i, ch_lab[var]))
+        w.append('    <chooser x="%d" y="%d" height="50" variable="%s" current="0" width="%d" display="%s">\n%s\n    </chooser>' % (
+            LX, 433 + 72 * i, var, LW, var, "\n".join('      <choice type="string" value="%s"></choice>' % c for c in choices)))
+    w.append(label_xml(LX, 559, 112, "Drought on?"))
+    w.append(label_xml(LX + 118, 559, 112, "Opposition feedback on?", h=32))
+    w.append('    <switch x="%d" y="593" height="35" on="false" variable="drought?" width="112" display="drought?"></switch>' % LX)
+    w.append('    <switch x="%d" y="593" height="35" on="true" variable="links-on?" width="112" display="links-on?"></switch>' % (LX + 118))
+    w.append(header(LX, 636, LW, "3   RUN IT", bg=TEAL))
+    w.append(button_xml(LX, 664, 112, 40, "", "setup"))
+    w.append(button_xml(LX + 118, 664, 112, 40, "", "go", forever=True))
+    w.append('    <view x="%d" wrappingAllowedX="true" y="712" frameRate="30.0" minPycor="0" height="12" showTickCounter="true" '
+             'patchSize="4.0" fontSize="10" wrappingAllowedY="true" width="164" tickCounterLabel="year" maxPycor="0" updateMode="1" '
+             'maxPxcor="39" minPxcor="0"></view>' % LX)
+    w.append(note_xml(LX, 738, LW, 240,
+                      "QUICK GUIDE\n"
+                      "Demo 1: press 'Sail only', then setup, go.\n"
+                      "Demo 2: press 'All four campuses', set cooling = evap, turn drought? on, then setup, go.\n\n"
+                      "closed / evap = closed-loop or evaporative water cooling\n"
+                      "dc / ratepayer = data center or homes pay for grid upgrades\n"
+                      "links-on? = community opposition can slow permits\n\n"
+                      "★ = based on real public data. No star = our assumption or educated estimate.",
+                      size=11, bg=PALE))
+    # ---- key results: 4 headline numbers, then 8 supporting numbers ----
+    w.append(header(CX, 50, CW, "KEY RESULTS (update live while the model runs)", bg=BLUE))
+    heads = [("Total net benefit per household ($)", "cumulative-nb", 0),
+             ("County net tax gain so far ($ millions)", "net-fiscal", 0),
+             ("Water stress (above 1 = not enough water)", "water-stress", 2),
+             ("Opposition (0 none, 1 high)", "opposition", 2)]
+    for i, (lab, expr, pr) in enumerate(heads):
+        w.append(monitor_xml(CX + i * 254, 78, 247, 54, lab, expr, size=14, precision=pr))
+    more = [("Year (0 to 20)", "ticks", 2), ("Data center power running (MW)", "energized-mw", 0),
+            ("Power connected to the grid (MW)", "grid-mw", 0), ("Net benefit this year ($ per household)", "net-benefit", 0),
+            ("Electric rate index (1.0 = no increase)", "rate-index", 3), ("Housing cost index (1.0 = today)", "housing-index", 3),
+            ("Permit speed (1.0 = normal)", "permit-factor", 2), ("County population (people)", "population", 0)]
+    for i, (lab, expr, pr) in enumerate(more):
+        w.append(monitor_xml(CX + (i % 4) * 254, 138 + (i // 4) * 54, 247, 50, lab, expr, size=11, precision=pr))
+    # ---- plots (2 x 3, grouped by area) ----
+    w.append(header(CX, 250, CW, "WHAT IS HAPPENING OVER THE 20 YEARS, BY AREA (x axis = year)", bg=BLUE))
+    px, py, pw, ph, gap = CX, 278, 500, 215, 5
+    spec = [
+        (PLOT_TITLES["load"], [("signed", -7500403, "contracted-mw"), ("on the grid", -955883, "grid-mw"), ("running", -13345367, "energized-mw")], "MW"),
+        (PLOT_TITLES["water"], [("with drought", -2674135, "water-stress"), ("no drought", -13791810, "stress-struct")], "ratio"),
+        (PLOT_TITLES["fiscal"], [("county budget", -13345367, "net-fiscal")], "$ million"),
+        (PLOT_TITLES["prices"], [("electric rate", -955883, "rate-index"), ("housing cost", -10899396, "housing-index")], "index"),
+        (PLOT_TITLES["opp"], [("opposition", -2674135, "opposition"), ("permit speed", -13791810, "permit-factor")], "level"),
+        (PLOT_TITLES["benefit"], [("net benefit", -10899396, "net-benefit")], "$ / yr"),
+    ]
+    for i, (title, pens, yl) in enumerate(spec):
+        w.append(plot_xml(px + (i % 2) * (pw + 10), py + (i // 2) * (ph + gap), pw, ph, title, pens, yl))
+    # ---- advanced parameters, below the fold ----
+    ay = 1005
+    w.append(header(10, ay, 1250, "ADVANCED PARAMETERS (scroll down to here; not needed for the demo).   "
+                    "★ = based on real public data.   No star = our assumption or educated estimate.", h=28, bg=NAVY, size=12))
+    placed = set()
+    for ci, groups in enumerate(ADV_COLUMNS):
+        x, y = 10 + ci * 252, ay + 36
+        for title, names in groups:
+            w.append(header(x, y, 240, title, h=22, bg=SLATE, size=11))
+            y += 26
+            for n in names:
+                r = P[n]
+                w.append(label_xml(x, y, 240, (STAR if starred(P, n) else "") + LABELS[n]))
+                w.append(slider_xml(hy(n), float(r["value"]), float(r["low"]), float(r["high"]), x, y + 18, width=240))
+                placed.add(n)
+                y += 67
+            y += 8
+    expected = set(slider_params) - {"t_sign", "abate0"}
+    assert placed == expected, ("parameter groups out of sync", sorted(expected - placed), sorted(placed - expected))
+    assert set(LABELS) == expected, ("labels out of sync", sorted(expected ^ set(LABELS)))
+    return w
+
+
 def build(dt, out_path):
     params = pd.read_csv(os.path.join(ROOT, "data", "parameters.csv"))
     P = {r["name"]: r for _, r in params.iterrows()}
@@ -185,62 +387,8 @@ def build(dt, out_path):
     rate_names = [r[0] for r in RATES]
     conv_names = [c[0] for c in CONVERTERS] + ["dt-step"]
 
-    # ----- widgets -----
-    w = []
-    w.append('    <view x="1010" wrappingAllowedX="true" y="10" frameRate="30.0" minPycor="0" height="12" showTickCounter="true" '
-             'patchSize="4.0" fontSize="10" wrappingAllowedY="true" width="164" tickCounterLabel="year" maxPycor="0" updateMode="1" '
-             'maxPxcor="39" minPxcor="0"></view>')
-    w.append('    <button x="10" y="10" height="35" disableUntilTicks="false" forever="false" kind="Observer" width="90">setup</button>')
-    w.append('    <button x="105" y="10" height="35" disableUntilTicks="true" forever="true" kind="Observer" width="90">go</button>')
-    w.append('    <button x="10" y="50" height="30" disableUntilTicks="false" forever="false" kind="Observer" width="190" display="Sail only">presets-sail</button>')
-    w.append('    <button x="10" y="84" height="30" disableUntilTicks="false" forever="false" kind="Observer" width="190" display="Sail + Bridgeport + Pegasus">presets-sail-bridgeport-pegasus</button>')
-    w.append('    <button x="10" y="118" height="30" disableUntilTicks="false" forever="false" kind="Observer" width="190" display="+ Peach (all four)">presets-all-four</button>')
-    # scenario controls
-    y = 155
-    w.append('    <slider x="10" step="50.0" y="%d" max="4000.0" width="200" display="size-mw" height="45" min="0.0" direction="Horizontal" default="%s" variable="size-mw"></slider>' % (y, repr(float(P["size_sail"]["value"]))))
-    y += 50
-    w.append(slider_xml("t-sign", float(P["t_sign"]["value"]), 1.0, 20.0, 10, y, step=0.5))
-    y += 50
-    w.append(slider_xml("abate0", float(P["abate0"]["value"]), 0.0, 1.0, 10, y))
-    y += 50
-    for var, choices in CHOOSERS.items():
-        w.append('    <chooser x="10" y="%d" height="45" variable="%s" current="0" width="200" display="%s">\n%s\n    </chooser>' % (
-            y, var, var, "\n".join('      <choice type="string" value="%s"></choice>' % c for c in choices)))
-        y += 50
-    w.append('    <switch x="10" y="%d" height="35" on="false" variable="drought?" width="95" display="drought?"></switch>' % y)
-    w.append('    <switch x="110" y="%d" height="35" on="true" variable="links-on?" width="100" display="links-on?"></switch>' % y)
-    y += 45
-    # monitors
-    mons = [("year", "ticks"), ("energized MW", "energized-mw"), ("grid MW", "grid-mw"), ("water stress", "water-stress"),
-            ("rate index", "rate-index"), ("housing index", "housing-index"), ("net fiscal $M", "net-fiscal"),
-            ("opposition", "opposition"), ("permit factor", "permit-factor"), ("population", "population"),
-            ("net benefit $/hh/yr", "net-benefit"), ("cumulative nb $/hh", "cumulative-nb")]
-    for i, (lab, expr) in enumerate(mons):
-        w.append('    <monitor x="%d" precision="3" y="%d" height="45" fontSize="11" width="110" display="%s">%s</monitor>' % (
-            220 + (i % 3) * 115, 10 + (i // 3) * 50, lab, expr))
-    # plots
-    px, py, pw, ph = 220, 215, 395, 200
-    w.append(plot_xml(px, py, pw, ph, "Load (MW)", [("contracted", -7500403, "contracted-mw"), ("grid", -955883, "grid-mw"), ("energized", -13345367, "energized-mw")], "MW"))
-    w.append(plot_xml(px + pw + 5, py, pw, ph, "Water stress", [("stress", -2674135, "water-stress"), ("structural", -13791810, "stress-struct")], "demand / capacity"))
-    w.append(plot_xml(px, py + ph + 5, pw, ph, "Rate and housing index", [("rate index", -955883, "rate-index"), ("housing index", -10899396, "housing-index")], "index"))
-    w.append(plot_xml(px + pw + 5, py + ph + 5, pw, ph, "Net fiscal impact ($M)", [("net fiscal", -13345367, "net-fiscal")], "$ million"))
-    w.append(plot_xml(px, py + 2 * (ph + 5), pw, ph, "Opposition and permitting", [("opposition", -2674135, "opposition"), ("permit factor", -13791810, "permit-factor")], "0-1+"))
-    w.append(plot_xml(px + pw + 5, py + 2 * (ph + 5), pw, ph, "Net benefit ($/household/yr)", [("net benefit", -10899396, "net-benefit")], "$/hh/yr"))
-    # parameter sliders (all remaining parameters)
-    skip = {"t_sign", "abate0", "size_sail"} | set()
-    col, row = 0, 0
-    sx0, sy0 = 1010, 40
-    for n in slider_params:
-        if n in skip or n in ("cooling", "payer"):
-            continue
-        r = P[n]
-        w.append(slider_xml(hy(n), float(r["value"]), float(r["low"]), float(r["high"]), sx0 + col * 205, sy0 + row * 47))
-        row += 1
-        if row >= 28:
-            row = 0
-            col += 1
-    # size_sail slider (also used by presets)
-    w.append(slider_xml("size-sail", float(P["size_sail"]["value"]), float(P["size_sail"]["low"]), float(P["size_sail"]["high"]), sx0 + col * 205, sy0 + row * 47))
+    # ----- widgets (layout lives in layout_widgets) -----
+    w = layout_widgets(P, slider_params)
 
     # ----- experiments are loaded from experiments/*.xml via --setup-file (see experiments/README) -----
     code = ("; Generated by model/build_nlogox.py from notes/model_spec.md. Do not edit by hand; edit the generator.\n\n"

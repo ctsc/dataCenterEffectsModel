@@ -66,7 +66,7 @@ public class Snap {
                     paint(fr, new File(out, name + "_window" + (k++) + ".png"));
                 }
             }
-            App.app().command("export-plot \"Load (MW)\" \"" + new File(out, name + "_load.csv").getAbsolutePath().replace("\\", "/") + "\"");
+            App.app().command("export-plot \"Power: MW signed, on the grid, and running\" \"" + new File(out, name + "_load.csv").getAbsolutePath().replace("\\", "/") + "\"");
         }
         System.out.println("SNAP_DONE " + png);
         System.exit(0);
