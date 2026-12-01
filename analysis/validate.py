@@ -1,6 +1,7 @@
-"""Validation tests 5.2 (extreme conditions) and 5.3 (time step), run in NetLogo headless.
-Writes experiments/validation_extreme.csv, experiments/validation_timestep.csv and experiments/validation_log.md
-(sections for 5.2 and 5.3; other sections are added by their own scripts). Run: python analysis/validate.py"""
+# validation tests 5.2 (extreme conditions) + 5.3 (time step), run in netlogo
+# headless. writes validation_extreme.csv, validation_timestep.csv and
+# validation_log.md sections for 5.2/5.3, other sections come from their own
+# scripts. run: python analysis/validate.py
 import os
 import subprocess
 import sys
@@ -26,6 +27,7 @@ METRICS = ["ticks", "energized-mw", "grid-mw", "contracted-mw", "water-capacity"
 
 
 def run(name, consts, model=MODEL, steps=2000, every=False):
+    # thin wrapper around nl.run_setup
     return nl.run_setup(model, nl.experiment_xml(name, METRICS, constants=consts, every_step=every, steps=steps), name)
 
 
@@ -34,6 +36,7 @@ def ok(cond):
 
 
 def extreme():
+    # try to break the model, each test has an expectation and we record pass/fail
     rows = []
 
     def add(test, expectation, passed, detail):
@@ -94,12 +97,14 @@ def extreme():
 
 
 def build_dt_model(dt, out):
+    # build_nlogox.py can emit a model with a different dt, use that for the timestep test
     subprocess.run([sys.executable, os.path.join(ROOT, "model", "build_nlogox.py"), "--dt", str(dt), "--out", out],
                    check=True, capture_output=True)
     return out
 
 
 def timestep():
+    # run 3 scenarios at 4 different dts, check year-20 outputs dont move much
     import tempfile
     rows = []
     scenarios = {"base": {}, "big_fast": {"size-mw": 3500, "t-sign": 3},
@@ -107,6 +112,7 @@ def timestep():
     outs = ["energized-mw", "net-fiscal", "population", "opposition", "water-capacity", "cumulative-nb", "water-stress"]
     with tempfile.TemporaryDirectory() as d:
         for dt in (0.5, 0.25, 0.125, 0.0625):
+            # rebuild the model at this dt then run every scenario on it
             m = build_dt_model(dt, os.path.join(d, "m_%s.nlogox" % dt))
             for sc, consts in scenarios.items():
                 r = run("dt", consts, model=m, steps=int(20 / dt) + 50).iloc[-1]
@@ -119,6 +125,7 @@ def timestep():
 
 
 def write_log(ex, ts, chg, outs):
+    # figure out if the timestep test passed, worst change has to be under 2%
     worst = chg.change_0125_vs_00625.max()
     ts_pass = worst < 0.02
     b = ["All runs in NetLogo 7.0.4 headless. Zero-build tolerance is 1e-6 (floating-point noise from the closed-form p-base path is about 1e-11, see D15).",
@@ -138,6 +145,7 @@ def write_log(ex, ts, chg, outs):
 
 def main():
     if "--log-only" in sys.argv:
+        # just regenerate the log sections from the existing csvs, skip the runs
         ts = pd.read_csv(os.path.join(EXP, "validation_timestep.csv"))
         outs = [c for c in ts.columns if c not in ("dt", "scenario")]
         write_log(pd.read_csv(os.path.join(EXP, "validation_extreme.csv")), ts,
@@ -146,12 +154,14 @@ def main():
     ex = extreme()
     print(ex.to_string(index=False))
     ts, outs = timestep()
+    # pct change between dt=0.125 and 0.0625 (the pass criterion) plus 0.25 vs 0.125 for context
     chg = []
     for sc, g in ts.groupby("scenario"):
         a = g[g.dt == 0.125].iloc[0]
         b = g[g.dt == 0.0625].iloc[0]
         c = g[g.dt == 0.25].iloc[0]
         for k in outs:
+            # divide by the finer-dt value, or 1 if its basically zero
             ref = abs(b[k]) if abs(b[k]) > 1e-9 else 1.0
             chg.append(dict(scenario=sc, output=k, change_0125_vs_00625=abs(a[k] - b[k]) / ref, change_025_vs_0125=abs(c[k] - a[k]) / ref))
     chg = pd.DataFrame(chg)

@@ -1,13 +1,12 @@
-"""Validation 5.5: one-at-a-time sensitivity, a Latin hypercube over the top parameters, and NetLogo spot checks.
-
-Sweeps use the Python reference model (decision D14: it matches NetLogo to 5e-12); three settings are re-run in
-NetLogo headless and must agree to 1e-6 relative. Every parameter in data/parameters.csv with low != high is swept
-(except dt and horizon, covered by 5.3, and d_open0, which is derived from O0) on the base case (Sail, 900 MW). When O0 moves, d_open0 = O0/(1-O0) moves with it
-so the no-data-center opposition stays at O0.
-
-Outputs: experiments/sensitivity_results.csv, experiments/sensitivity_lhs.csv, figures/tornado.png and the 5.5 section of
-experiments/validation_log.md. Run: python analysis/sensitivity.py [--no-netlogo]
-"""
+# validation 5.5, one-at-a-time sensitivity + latin hypercube over the top
+# params + netlogo spot checks. sweeps use the python reference model (decision
+# D14 says it matches netlogo to 5e-12), 3 settings get re-run in netlogo
+# headless and have to agree to 1e-6. every param in parameters.csv with
+# low != high gets swept (except dt/horizon which 5.3 covers, and d_open0
+# which is derived from O0) on the sail base case. when O0 moves d_open0 =
+# O0/(1-O0) moves with it so baseline opposition stays put.
+# outputs: sensitivity_results.csv, sensitivity_lhs.csv, tornado.png and the
+# 5.5 section of validation_log.md. run: python analysis/sensitivity.py [--no-netlogo]
 import os
 import sys
 
@@ -26,6 +25,7 @@ import vlog  # noqa: E402
 ROOT = os.path.join(HERE, "..")
 EXP = os.path.join(ROOT, "experiments")
 FIG = os.path.join(ROOT, "figures")
+# the 4 outputs we care about ranking params by
 OUTS = {"cum_nb": "cumulative net benefit ($/household, 20 yr)", "peak_stress": "peak water stress",
         "O_end": "opposition at year 20", "F_end": "cumulative net fiscal impact, year 20 ($M)"}
 SKIP = {"dt", "horizon", "d_open0"}  # d_open0 is derived from O0 and moves with it
@@ -33,6 +33,7 @@ N_LHS, TOP_K = 400, 8
 
 
 def overrides_for(name, value):
+    # build the override dict, O0 drags d_open0 along with it
     o = {name: value}
     if name == "O0":
         o["d_open0"] = value / (1 - value)
@@ -40,11 +41,13 @@ def overrides_for(name, value):
 
 
 def summarize(df):
+    # pull the headline numbers out of one run
     r = df.iloc[-1]
     return dict(cum_nb=float(r.cum_nb), peak_stress=float(df.water_stress.max()), O_end=float(r.O), F_end=float(r.F))
 
 
 def oat(params, table):
+    # one-at-a-time: run base once then low+high for every param
     base = summarize(rm.run(params=params))
     rows = []
     for _, t in table.iterrows():
@@ -57,16 +60,20 @@ def oat(params, table):
         for k in OUTS:
             row["%s_low" % k], row["%s_high" % k] = res["low"][k], res["high"][k]
             row["%s_swing" % k] = abs(res["high"][k] - res["low"][k])
+        # did the sign of net benefit flip at either end or vs base
         row["cum_nb_sign_flip"] = (res["low"]["cum_nb"] > 0) != (res["high"]["cum_nb"] > 0) or (res["low"]["cum_nb"] > 0) != (base["cum_nb"] > 0)
         rows.append(row)
+    # rank by how much cum_nb swings, biggest first
     df = pd.DataFrame(rows).sort_values("cum_nb_swing", ascending=False).reset_index(drop=True)
     df.insert(0, "rank", np.arange(1, len(df) + 1))
     return base, df
 
 
 def lhs(params, table, top):
+    # latin hypercube over just the top-k assumption params, seeded so its repeatable
     t = table.set_index("name").loc[top]
     u = qmc.LatinHypercube(d=len(top), seed=42).random(N_LHS)
+    # scale the unit hypercube samples into each params low-high range
     vals = t.low.astype(float).to_numpy() + u * (t.high.astype(float) - t.low.astype(float)).to_numpy()
     rows = []
     for v in vals:
@@ -80,6 +87,7 @@ def lhs(params, table, top):
 
 
 def tornado(base, df, path, k=15):
+    # classic tornado chart, low in blue high in orange, red line is break-even
     d = df.head(k).iloc[::-1]
     fig, ax = plt.subplots(figsize=(9, 6.2))
     y = np.arange(len(d))
@@ -101,6 +109,8 @@ def tornado(base, df, path, k=15):
 
 
 def netlogo_spot(params, table, df):
+    # re-run the top 3 params at their high value inside netlogo headless and
+    # check the reference model agrees
     import nl
     model = os.path.join(ROOT, "model", "DataCenterSD.nlogox")
     metrics = ["ticks", "cumulative-nb", "opposition", "net-fiscal"]
@@ -124,6 +134,7 @@ def main():
     base, df = oat(params, table)
     df.to_csv(os.path.join(EXP, "sensitivity_results.csv"), index=False)
     tornado(base, df, os.path.join(FIG, "tornado.png"))
+    # only assumption params go into the lhs, sourced values and policy levers stay put
     top = list(df[df.assumption].parameter.head(TOP_K))  # uncertainty only: policy levers and sourced values excluded
     L = lhs(params, table, top)
     L.to_csv(os.path.join(EXP, "sensitivity_lhs.csv"), index=False)
@@ -131,6 +142,7 @@ def main():
     if spot is not None:
         spot.to_csv(os.path.join(EXP, "sensitivity_netlogo_spot.csv"), index=False)
 
+    # build the markdown writeup for the validation log
     b = ["One-at-a-time sweeps of all %d parameters with a low/high range (Python reference model, decision D14), Sail base case. "
          "Base case: cumulative net benefit %.0f $/household, peak water stress %.3f, final opposition %.3f, year-20 net fiscal impact %.0f $M. "
          "Ranked by the swing in cumulative net benefit. Full table: `experiments/sensitivity_results.csv`; chart: `figures/tornado.png`."
@@ -142,6 +154,7 @@ def main():
             r.rank, r.parameter, "ASSUMPTION" if r.assumption else "sourced", r.low, r.high, r.cum_nb_low, r.cum_nb_high,
             r.cum_nb_swing, "yes" if r.cum_nb_sign_flip else "no", r.O_end_low, r.O_end_high))
     flips = df[df.cum_nb_sign_flip].parameter.tolist()
+    # share of lhs samples where net benefit comes out positive
     pos = (L.cum_nb > 0).mean()
     b += ["", "Parameters whose low or high value alone flips the sign of cumulative net benefit: %s." % (", ".join(flips) or "none"),
           "", "Latin hypercube (%d samples, seed 42) over the top %d ASSUMPTION parameters jointly (%s; sourced values and policy levers held at base): cumulative net benefit is positive in %.0f%% of samples "

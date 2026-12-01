@@ -1,9 +1,7 @@
-"""Reference implementation of the Coweta data center system dynamics model.
-
-Follows notes/model_spec.md exactly. Euler integration; all constants come from
-data/parameters.csv (no constants are hard-coded here). Used as the test oracle for the
-NetLogo model and for fast cross-checks of experiments.
-"""
+# python reference impl of the coweta data center model, follows
+# notes/model_spec.md exactly. euler integration, all constants come from
+# data/parameters.csv (nothing hard-coded here). this is the test oracle for
+# the netlogo model and for quick cross-checks of experiments
 import math
 import os
 import numpy as np
@@ -12,6 +10,7 @@ import pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__))
 PARAM_CSV = os.path.join(HERE, "..", "data", "parameters.csv")
 
+# named campus sizes used in the experiments, sail comes from the params
 SIZES = {
     "none": 0.0,
     "half_sail": 450.0,
@@ -21,12 +20,13 @@ SIZES = {
 
 
 def load_params(path=PARAM_CSV):
+    # parameters.csv -> plain dict of floats
     df = pd.read_csv(path)
     return {r["name"]: float(r["value"]) for _, r in df.iterrows()}
 
 
 def scenario_sizes(p):
-    """Named campus sizes (MW) used in experiments."""
+    # the combined campus sizes, sail plus the other announced projects
     sail = p["size_sail"]
     return {
         "sail": sail,
@@ -37,10 +37,8 @@ def scenario_sizes(p):
 
 def run(size=None, t_sign=None, cooling="closed", payer="dc", abate0=None, drought=False,
         links_on=True, params=None, overrides=None, dt=None, horizon=None, record_every=None):
-    """Run one simulation and return a DataFrame with one row per recorded step.
-
-    size: target campus MW (default size_sail). overrides: dict of parameter overrides.
-    """
+    # run one sim, returns a dataframe with one row per recorded step.
+    # size = target campus MW, overrides = dict of param overrides
     p = dict(params if params is not None else load_params())
     if overrides:
         p.update(overrides)
@@ -52,14 +50,16 @@ def run(size=None, t_sign=None, cooling="closed", payer="dc", abate0=None, droug
     wi = p["wi_evap"] if cooling == "evap" else p["wi_closed"]
     share = p["share_ratepayer_pays"] if payer == "ratepayer" else p["share_dc_pays"]
 
+    # the seven stocks, starting values all come from params
     E, G, C, W, F, P, O = p["E0"], p["G0"], p["C0"], p["W0"], p["F0"], p["P0"], p["O0"]
     nsteps = int(round(horizon / dt))
+    # record_every lets you thin out the output rows if you want
     rec = max(1, int(round((record_every or 1.0) / dt))) if record_every else 1
     rows = []
     cum_nb = 0.0
     for k in range(nsteps + 1):
         t = k * dt
-        # ---- auxiliaries
+        # ---- auxiliaries, everything below is computed at time t before the stocks move
         P_base = p["P0"] * (1.0 + p["g_pop"] * dt) ** k   # Euler baseline path (matches discrete model)
         H_ref = (P_base / p["P0"]) ** p["hou_elast"]
         constr = (C - E) / 1000.0
@@ -85,8 +85,10 @@ def run(size=None, t_sign=None, cooling="closed", payer="dc", abate0=None, droug
             dW = 0.0
         H = (P / p["P0"]) ** p["hou_elast"] * (1.0 + p["k_prox"] * E / 1000.0)
         hx = H / H_ref - 1.0
+        # jobs -> new households -> people, then people moving in on top of organic growth
         persons_per_MW = p["jobs_per_MW"] * (1.0 + p["job_multiplier"]) * p["newhh_per_job"] * p["hh_size"]
         dP = P * p["g_pop"] * max(0.0, 1.0 - p["s_hm"] * hx) + persons_per_MW * E_flow
+        # tax abatement decays linearly to zero by T_abate
         abate = abate0 * max(0.0, 1.0 - t / p["T_abate"])
         rev_net = p["rev_per_MW"] * E * (1.0 - abate)
         relief_cash = p["relief_share"] * rev_net
@@ -95,6 +97,7 @@ def run(size=None, t_sign=None, cooling="closed", payer="dc", abate0=None, droug
         pop_dc = P - P_base
         cost_pop = p["percap_cost"] * pop_dc / 1e6
         dF = rev_net - relief_cash - cost_svc - cost_pop
+        # opposition driver D, each term pushes O_star up or down
         D = (p["d_open0"] + p["a_c"] * constr + p["a_w"] * max(0.0, stress - p["ws_opp"])
              + p["a_e"] * (RI - 1.0) / 0.1 + p["a_h"] * hx - p["a_r"] * R)
         O_star = max(0.0, D) / (1.0 + max(0.0, D))
@@ -107,6 +110,7 @@ def run(size=None, t_sign=None, cooling="closed", payer="dc", abate0=None, droug
         stress_base_eff = p["water_base0"] * P_base / p["P0"] / (
             p["W0"] * (1.0 - p["drought_severity"] * drought_on))
         water_hh = p["shortage_cost"] * (max(0.0, stress - 1.0) - max(0.0, stress_base_eff - 1.0))
+        # quality of life hit scales with size and how opposed the community is
         ql_hh = p["ql_cost"] * (E / 1000.0) * O
         nb = fiscal_hh - elec_hh - house_hh - water_hh - ql_hh
         if k % rec == 0:
@@ -114,7 +118,7 @@ def run(size=None, t_sign=None, cooling="closed", payer="dc", abate0=None, droug
                              RI=RI, H=H, hx=hx, m=m, rev_net=rev_net, relief_cash=relief_cash,
                              cost_svc=cost_svc, cost_pop=cost_pop, nb=nb, cum_nb=cum_nb,
                              demand=demand, W_eff=W_eff, D=D, O_star=O_star))
-        # ---- update stocks (every derivative uses values computed at time t)
+        # ---- update stocks, all derivatives use the values from time t
         dG = (C - G) / p["D_grid"]
         C += sign_rate * dt
         G += dG * dt
@@ -128,5 +132,6 @@ def run(size=None, t_sign=None, cooling="closed", payer="dc", abate0=None, droug
 
 
 if __name__ == "__main__":
+    # just print a few checkpoints so you can eyeball the run
     df = run()
     print(df.iloc[[0, 40, 80, 120, 160]][["year", "E", "G", "C", "W", "F", "P", "O", "water_stress", "RI", "H", "m", "nb", "cum_nb"]].round(3).to_string())

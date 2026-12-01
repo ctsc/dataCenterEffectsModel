@@ -1,10 +1,8 @@
-"""Generate model/DataCenterSD.nlogox (NetLogo 7 System Dynamics Modeler) from notes/model_spec.md.
-
-Usage: python model/build_nlogox.py [--dt 0.125] [--out model/DataCenterSD.nlogox]
-
-All constants come from data/parameters.csv and become interface sliders (so BehaviorSpace can vary
-them). The equations below mirror analysis/reference_model.py one to one.
-"""
+# generates model/DataCenterSD.nlogox (the NetLogo 7 system dynamics modeler
+# file) from notes/model_spec.md. every constant comes from parameters.csv and
+# becomes an interface slider so behaviorspace can vary em. the equations
+# mirror analysis/reference_model.py one to one.
+# usage: python model/build_nlogox.py [--dt 0.125] [--out model/DataCenterSD.nlogox]
 import argparse
 import math
 import os
@@ -15,19 +13,22 @@ import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
+# grab the shape defs outta a stock netlogo model, we only need those
 TEMPLATE = os.path.join(os.environ.get("NETLOGO_HOME", "C:/dev/nl704"), "models", "Sample Models", "System Dynamics",
                         "Logistic Growth.nlogox")  # for shape definitions only
 
-# ---- parameters that are not sliders (handled by the structure) -------------------------------------------
+# params that dont get sliders, the structure handles em directly
 NOT_SLIDERS = {"dt", "horizon", "E0", "G0", "C0", "F0"}
+# string globals that show up as choosers instead of sliders
 CHOOSERS = {"cooling": ["closed", "evap"], "payer": ["dc", "ratepayer"]}
 
 
 def hy(name):
+    # python names use _ but netlogo globals use -
     return name.replace("_", "-")
 
 
-# ---- stocks: name -> (initial expression, allowNegative, x, y) ----------------------------------------------
+# the 8 stocks, tuples are (name, initial expr, allowNegative, x, y) for layout
 STOCKS = [
     ("contracted-mw", "0", False, 130, 60),
     ("grid-mw", "0", False, 430, 60),
@@ -39,7 +40,8 @@ STOCKS = [
     ("cumulative-nb", "0", True, 130, 790),
 ]
 
-# ---- rates: name -> (formula, source/sink reservoir side, target stock, bivalent) ----------------------------
+# the flows between stocks, (name, formula, target stock, bivalent). formulas
+# are in netlogo's own expression syntax (mx/mn = max/min, ifelse-value)
 RATES = [
     ("sign-rate", "mn (size-mw / t-sign * permit-factor) ((mx 0 (size-mw - contracted-mw)) / dt-step)", "contracted-mw", False),
     ("grid-build", "(contracted-mw - grid-mw) / d-grid", "grid-mw", False),
@@ -54,7 +56,8 @@ RATES = [
     ("nb-flow", "net-benefit", "cumulative-nb", True),
 ]
 
-# ---- converters: name -> (formula-or-constant, x, y) ---------------------------------------------------------
+# converters, name -> (formula, x, y). these are the auxiliaries, computed
+# every tick before the stocks update
 CONVERTERS = [
     # layout: electricity rows y 60-270, water y 380-470, finance y 580-660, population/opposition x >= 1100,
     # net benefit y 790-880 (columns 170 px apart so labels do not overlap in the SD Modeler)
@@ -98,6 +101,7 @@ CONVERTERS = [
     ("net-benefit", "fiscal-hh - elec-hh - house-hh - water-hh - ql-hh", 230, 880),
 ]
 
+# little netlogo procedures we need, mx/mn helpers + the preset buttons
 HELPERS = """to-report mx [a b]
   report ifelse-value (a > b) [a] [b]
 end
@@ -153,6 +157,8 @@ Parameters come from public data listed in data/sources.md (Project Sail fiscal 
 
 
 def slider_xml(name, default, low, high, x, y, step=None, width=200, label=None):
+    # pick sane slider bounds (always include the default) then a step size
+    # thats a round power of ten so the number stays short
     lo = min(low, default)
     hi = max(high, default)
     lo = 0 if (lo >= 0 and lo < abs(hi)) else lo
@@ -164,6 +170,7 @@ def slider_xml(name, default, low, high, x, y, step=None, width=200, label=None)
 
 
 def plot_xml(x, y, w, h, title, pens, ytitle=""):
+    # emit one <plot> widget, pens is a list of (legend, color, expr) triples
     out = ['    <plot x="%d" autoPlotX="true" yMax="1.0" autoPlotY="true" yAxis="%s" y="%d" xMin="0.0" height="%d" legend="true" '
            'xMax="20.0" yMin="0.0" width="%d" xAxis="year" display="%s">' % (x, ytitle, y, h, w, title), "      <setup></setup>", "      <update></update>"]
     for name, color, expr in pens:
@@ -175,6 +182,7 @@ def plot_xml(x, y, w, h, title, pens, ytitle=""):
 
 # ---- interface layout ------------------------------------------------------------------------------------
 def argb(h):
+    # hex color -> signed argb int the way netlogo wants it
     v = int(h.lstrip("#"), 16) | 0xFF000000
     return v - (1 << 32) if v >= 1 << 31 else v
 
@@ -183,6 +191,7 @@ NAVY, BLUE, TEAL, SLATE, PALE = "1F3A5F", "2F6EA5", "2A7F78", "5B7083", "EAF1F8"
 
 
 def note_xml(x, y, w, h, text, size=11, bg=None, fg="000000"):
+    # a text box widget, bg=None means transparent
     if bg:
         colors = 'backgroundLight="%d" backgroundDark="%d" textColorLight="%d" textColorDark="%d"' % (argb(bg), argb(bg), argb(fg), argb(fg))
     else:
@@ -192,6 +201,7 @@ def note_xml(x, y, w, h, text, size=11, bg=None, fg="000000"):
 
 
 def header(x, y, w, text, h=24, bg=BLUE, size=12):
+    # section header, white text on a colored bar
     return note_xml(x, y, w, h, text, size=size, bg=bg, fg="FFFFFF")
 
 
@@ -212,7 +222,8 @@ def monitor_xml(x, y, w, h, label, expr, size=11, precision=2):
             % (x, precision, y, h, size, w, xs.escape(label), expr))
 
 
-# advanced parameter groups (every csv name must appear exactly once; checked in layout_widgets)
+# advanced parameter groups, every csv name has to show up exactly once,
+# layout_widgets asserts this at the end
 ADV_COLUMNS = [
     [("CAMPUS SIZES (MW)", ["size_sail", "size_bridgeport", "size_pegasus", "size_peach"]),
      ("COUNTY FINANCES", ["rev_per_MW", "county_share", "T_abate", "svc_cost_per_MW", "percap_cost", "relief_share", "levy_base"])],
@@ -303,6 +314,7 @@ def layout_widgets(P, slider_params):
     w.append(raw_slider(LX, 299, LW, "t-sign", "t-sign", 1, 20, 0.5, float(P["t_sign"]["value"])))
     w.append(labeled(348, STAR + "Starting tax break (0-1)"))
     w.append(raw_slider(LX, 366, LW, "abate0", "abate0", 0, 1, 0.001, float(P["abate0"]["value"])))
+    # cooling + payer are choosers since theyre strings not numbers
     ch_lab = {"cooling": "Cooling: closed-loop or evaporative", "payer": "Who pays for grid: dc or ratepayer"}
     for i, (var, choices) in enumerate(CHOOSERS.items()):
         w.append(labeled(415 + 72 * i, ch_lab[var]))
@@ -343,7 +355,9 @@ def layout_widgets(P, slider_params):
         w.append(monitor_xml(CX + (i % 4) * 254, 138 + (i // 4) * 54, 247, 50, lab, expr, size=11, precision=pr))
     # ---- plots (2 x 3, grouped by area) ----
     w.append(header(CX, 250, CW, "WHAT IS HAPPENING OVER THE 20 YEARS, BY AREA (x axis = year)", bg=BLUE))
+    # plot widget positions, 2 columns of 3 rows
     px, py, pw, ph, gap = CX, 278, 500, 215, 5
+    # pens are (legend, color, expression), colors are netlogo's packed ints
     spec = [
         (PLOT_TITLES["load"], [("signed", -7500403, "contracted-mw"), ("on the grid", -955883, "grid-mw"), ("running", -13345367, "energized-mw")], "MW"),
         (PLOT_TITLES["water"], [("with drought", -2674135, "water-stress"), ("no drought", -13791810, "stress-struct")], "ratio"),
@@ -359,6 +373,7 @@ def layout_widgets(P, slider_params):
     w.append(header(10, ay, 1250, "ADVANCED PARAMETERS (scroll down to here; not needed for the demo).   "
                     "★ = based on real public data.   No star = our assumption or educated estimate.", h=28, bg=NAVY, size=12))
     placed = set()
+    # lay out each group of params as a labeled column of sliders
     for ci, groups in enumerate(ADV_COLUMNS):
         x, y = 10 + ci * 252, ay + 36
         for title, names in groups:
@@ -366,11 +381,13 @@ def layout_widgets(P, slider_params):
             y += 26
             for n in names:
                 r = P[n]
+                # star goes on params backed by a real source (S-number)
                 w.append(label_xml(x, y, 240, (STAR if starred(P, n) else "") + LABELS[n]))
                 w.append(slider_xml(hy(n), float(r["value"]), float(r["low"]), float(r["high"]), x, y + 18, width=240))
                 placed.add(n)
                 y += 67
             y += 8
+    # make sure every param got a slider exactly once and every slider has a label
     expected = set(slider_params) - {"t_sign", "abate0"}
     assert placed == expected, ("parameter groups out of sync", sorted(expected - placed), sorted(placed - expected))
     assert set(LABELS) == expected, ("labels out of sync", sorted(expected ^ set(LABELS)))
@@ -378,6 +395,7 @@ def layout_widgets(P, slider_params):
 
 
 def build(dt, out_path):
+    # main entry, reads parameters.csv and writes the whole .nlogox file
     params = pd.read_csv(os.path.join(ROOT, "data", "parameters.csv"))
     P = {r["name"]: r for _, r in params.iterrows()}
     slider_params = [n for n in params["name"] if n not in NOT_SLIDERS]
@@ -390,18 +408,21 @@ def build(dt, out_path):
     # ----- widgets (layout lives in layout_widgets) -----
     w = layout_widgets(P, slider_params)
 
-    # ----- experiments are loaded from experiments/*.xml via --setup-file (see experiments/README) -----
+    # ----- experiments come from experiments/*.xml via --setup-file -----
+    # setup clears + inits the sd modeler, go runs until the horizon tick
     code = ("; Generated by model/build_nlogox.py from notes/model_spec.md. Do not edit by hand; edit the generator.\n\n"
             "to setup\n  clear-all\n  system-dynamics-setup\n  update-plots\nend\n\n"
             "to go\n  if ticks >= %s [ stop ]\n  system-dynamics-go\n  update-plots\nend\n\n" % int(float(P["horizon"]["value"]))
             + HELPERS)
 
     # ----- system dynamics block -----
-    figs = []  # (kind, name)
+    figs = []  # (kind, name) in the order they appear in the xml
     sd = []
+    # emit each stock first
     for name, init, neg, x, yy in STOCKS:
         sd.append('    <stock name="%s" allowNegative="%s" x="%d" y="%d">%s</stock>' % (name, str(neg).lower(), x, yy, xs.escape(init)))
         figs.append(("stock", name))
+    # each rate needs a reservoir, placed just left+below its target stock
     reservoirs = []
     for i, (name, f, tgt, biv) in enumerate(RATES):
         t = [s for s in STOCKS if s[0] == tgt][0]
@@ -409,6 +430,7 @@ def build(dt, out_path):
         reservoirs.append((rx, ry))
         sd.append('    <reservoir x="%d" y="%d"></reservoir>' % (rx, ry))
         figs.append(("reservoir", "res-%d" % i))
+    # build the name -> figure-index map, rates and converters get appended after
     idx = {}
     for i, (k, n) in enumerate(figs):
         idx[n] = i
@@ -422,6 +444,7 @@ def build(dt, out_path):
     idx["dt-step"] = len(figs)
     figs.append(("converter", "dt-step"))
 
+    # now write the rate + converter elements themselves
     for i, (name, f, tgt, biv) in enumerate(RATES):
         start = idx["res-%d" % i]
         end = idx[tgt]
@@ -429,14 +452,16 @@ def build(dt, out_path):
         sd.append('    <rate name="%s" bivalent="%s" startFigure="%d" endFigure="%d">%s</rate>' % (name, str(biv).lower(), a, b, xs.escape(f)))
     for name, f, x, yy in CONVERTERS:
         sd.append('    <converter name="%s" x="%d" y="%d">%s</converter>' % (name, x, yy, xs.escape(f)))
+    # dt-step is a fixed converter holding the timestep
     sd.append('    <converter name="dt-step" x="1440" y="130">%s</converter>' % repr(float(dt)))
 
-    # bindings: reference -> consumer
+    # bindings: figure -> figure for every variable a formula references
     known = set(stock_names) | set(rate_names) | set(conv_names)
     token = re.compile(r"[a-z][a-z0-9\-\?]*")
     formulas = [(n, f) for n, f, *_ in RATES] + [(n, f) for n, f, *_ in CONVERTERS]
     bindings = []
     for consumer, f in formulas:
+        # find every known variable name inside the formula text
         refs = {t for t in token.findall(f) if t in known and t != consumer}
         # rate names are not referenced by formulas; flows depend on stocks and converters only
         for r in sorted(refs):
@@ -446,7 +471,7 @@ def build(dt, out_path):
     for a, b in bindings:
         sd.append('    <binding startFigure="%d" endFigure="%d"></binding>' % (a, b))
 
-    # ----- assemble from template for shape definitions -----
+    # ----- assemble the file, steal the turtle shapes from the template -----
     tpl = open(TEMPLATE, encoding="utf-8").read()
     shapes = tpl[tpl.index("  <turtleShapes>"): tpl.index("  <systemDynamics")]
     xml = ['<?xml version="1.0" encoding="utf-8"?>', '<model version="NetLogo 7.0.4" snapToGrid="false">',
@@ -464,4 +489,5 @@ if __name__ == "__main__":
     ap.add_argument("--dt", type=float, default=0.125)
     ap.add_argument("--out", default=os.path.join(HERE, "DataCenterSD.nlogox"))
     a = ap.parse_args()
+    # regenerate the model file, --dt and --out let the timestep test make variants
     print("wrote", build(a.dt, a.out))

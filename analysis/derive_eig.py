@@ -1,6 +1,5 @@
-"""Derive tax-revenue and abatement parameters from the Economic Impact Group (Sept 2025)
-fiscal impact analysis of Project Sail (972 MW, 9 buildings). All inputs are $ thousands, years 0-20.
-Source: assets.foleon.com ... project_sail_fiscal_impact_analysis_-_21_years_-_final (see data/sources.md S7)."""
+# pull tax revenue + abatement params outta the EIG fiscal study for project sail
+# all the numbers are $ thousands over 21 yrs, source is in data/sources.md S7
 import numpy as np
 
 county_benefits = [8968.9,7525.9,14536.4,10690.4,24999.8,19270.3,31594.6,22899.7,38059.6,27970.1,36515.5,25370.7,40570.2,29379.0,39210.4,26710.8,44054.0,31463.9,42690.6,28774.4,48339.8]
@@ -10,10 +9,12 @@ school_benefits = [18169.2,15230.9,29409.4,21588.5,50589.4,38940.9,63905.9,46232
 school_support  = [16439.4,12135.4,24137.1,15441.7,36183.8,23520.7,41778.0,25901.6,37692.8,21322.4,24700.2,12840.3,15005.5,7375.7,6664.6,2427.3,2396.1,968.9,0,0,0]
 school_costs_total = [16464.1,12187.0,24242.7,15578.3,36380.1,23752.3,42075.6,26239.4,38087.7,21745.7,25152.8,13306.5,15485.6,7870.3,7174.0,2952.0,2936.4,1525.5,573.3,590.5,608.2]
 MW = 972.0
+# stack everything into arrays, c = county, s = school
 cb, cs, ct = map(np.array, (county_benefits, county_support, county_costs_total))
 sb, ss, st = map(np.array, (school_benefits, school_support, school_costs_total))
 gross = (cb + sb) / 1000.0                       # $M/yr, county + schools, before incentives
 support = (cs + ss) / 1000.0
+# operating costs is total minus the support/incentive part
 opcost = ((ct - cs) + (st - ss)) / 1000.0        # operating service costs excluding incentive
 full = slice(10, 21)                             # years 10-20 = after last building online (year 9)
 print("gross revenue $M/yr, mean yrs 10-20:", gross[full].mean().round(2))
@@ -22,10 +23,12 @@ print("gross revenue at 900 MW $M/yr:", (gross[full].mean() / MW * 900).round(1)
 print("county share of gross (yrs 10-20):", (cb[full].sum() / (cb[full].sum() + sb[full].sum())).round(3))
 print("incentive / gross over 21 yrs:", (support.sum() / gross.sum()).round(3))
 print("operating service cost $M/yr, mean yrs 10-20:", opcost[full].mean().round(3), " per MW:", (opcost[full].mean() / MW).round(5))
+# how much of the gross does the abatement cover, by year
 ratio = support / gross
 print("abatement share by year:", np.round(ratio, 2).tolist())
 t = np.arange(21)
 m = t <= 17
+# fit a line to the early years so we can guess a linear decay shape
 slope, icpt = np.polyfit(t[m], ratio[m], 1)
 print("linear fit abatement share: a0=%.3f, zero at t=%.1f" % (icpt, -icpt / slope))
 # revenue-weighted check: apply a(t)=a0*max(0,1-t/T) to gross revenue

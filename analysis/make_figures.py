@@ -1,8 +1,8 @@
-"""Plan Step 7.1: regenerate every results figure in figures/ from the CSVs in experiments/.
-
-Colorblind-safe Okabe-Ito palette, labeled axes with units, sized for slides and the report.
-Run: python analysis/make_figures.py   (diagrams: make_diagrams.py; NetLogo snapshots: snapshots.py)
-"""
+# plan step 7.1, regenerate every results figure in figures/ from the csvs in
+# experiments/. colorblind-safe Okabe-Ito palette, labeled axes, sized for
+# slides + the report.
+# run: python analysis/make_figures.py   (diagrams: make_diagrams.py;
+# snapshots: snapshots.py)
 import os
 import sys
 
@@ -19,13 +19,16 @@ import sensitivity  # noqa: E402
 ROOT = os.path.join(HERE, "..")
 EXP = os.path.join(ROOT, "experiments")
 FIG = os.path.join(ROOT, "figures")
+# okabe-ito palette so the figures stay readable for colorblind folks
 OI = {"blue": "#0072B2", "orange": "#E69F00", "green": "#009E73", "red": "#D55E00", "purple": "#CC79A7", "sky": "#56B4E9",
       "yellow": "#F0E442", "black": "#000000", "grey": "#777777"}
+# global plot styling, no top/right spines, light grid
 plt.rcParams.update({"font.size": 11, "axes.titlesize": 12, "axes.labelsize": 11, "legend.fontsize": 10, "axes.spines.top": False,
                      "axes.spines.right": False, "axes.grid": True, "grid.color": "#e5e5e5", "savefig.dpi": 170})
 
 
 def load(name):
+    # every experiment csv is named <E#>_results.csv
     return pd.read_csv(os.path.join(EXP, "%s_results.csv" % name))
 
 
@@ -37,6 +40,7 @@ def save(fig, name):
 
 
 def base_timeseries():
+    # the big 4-panel figure for the sail base case
     e1, e0 = load("E1"), load("E0")
     t = e1.ticks
     fig, ax = plt.subplots(2, 2, figsize=(12, 8))
@@ -51,6 +55,7 @@ def base_timeseries():
     a = ax[0, 1]
     a.plot(t, e0["water-stress"], color=OI["grey"], label="no data centers (E0)")
     a.plot(t, e1["water-stress"], color=OI["blue"], lw=2.2, label="Sail, closed-loop (E1)")
+    # pull the evap no-drought run out of E5 for comparison
     e5 = load("E5")
     ev = e5[(e5["size-mw"] == 900) & (e5.cooling == "evap") & (~e5["drought?"])]
     a.plot(ev.ticks, ev["water-stress"], color=OI["orange"], label="Sail, evaporative (E5)")
@@ -60,6 +65,7 @@ def base_timeseries():
     a = ax[1, 0]
     a.plot(t, e1["net-fiscal"], color=OI["green"], lw=2.2, label="cumulative net fiscal impact")
     a.set(title="(c) County and school finances", xlabel="year", ylabel="$ million (cumulative)")
+    # twin axis for the yearly revenue since its on a different scale
     b = a.twinx()
     b.plot(t, e1["rev-net"], color=OI["blue"], ls="--", label="net DC tax revenue (right)")
     b.set_ylabel("$ million per year")
@@ -79,7 +85,9 @@ def base_timeseries():
 
 
 def nb_heatmap():
+    # heatmap of cum net benefit over the E4 size x speed grid
     e4 = load("E4")
+    # each run number is one combo, grab its last row then pivot
     f = e4.groupby("[run number]").last()
     pv = f.pivot(index="size-mw", columns="t-sign", values="cumulative-nb")
     fig, ax = plt.subplots(figsize=(9, 6))
@@ -98,6 +106,7 @@ def nb_heatmap():
 
 
 def threshold_curves():
+    # net benefit vs size for each policy, dots mark where it crosses zero
     c = pd.read_csv(os.path.join(EXP, "nb_vs_size_policies.csv"))
     th = pd.read_csv(os.path.join(EXP, "thresholds.csv"))
     th = th[th.kind == "size (MW)"].set_index("condition")
@@ -105,10 +114,12 @@ def threshold_curves():
     styles = ["-", "-", "--", "-", "-.", "-", ":"]
     fig, ax = plt.subplots(figsize=(10, 6))
     k = 0
+    # one line per policy, cycle through colors + line styles
     for (name, g), col, ls in zip(c.groupby("policy", sort=False), colors, styles):
         v = th.loc[name].value if name in th.index else np.nan
         ax.plot(g["size"], g.cum_nb / 1000, color=col, ls=ls, lw=2, label=name + ("  (break-even %.0f MW)" % v if pd.notna(v) else ""))
         if pd.notna(v):
+            # mark the break-even point with a dot + label
             ax.plot([v], [0], "o", color=col, ms=7)
             ax.annotate("%.0f" % v, (v, 0), textcoords="offset points", xytext=(6, 10 + 13 * k), color=col, fontsize=9,
                         arrowprops=dict(arrowstyle="-", color=col, lw=0.6))
@@ -124,10 +135,12 @@ def threshold_curves():
 
 
 def policy_comparison():
+    # bar chart comparing all the single-change policies at sail and all-4 sizes
     s = pd.read_csv(os.path.join(EXP, "summary_runs.csv"))
     rows = []
     for size in (900, 3550):
         q = s[s["size-mw"] == size]
+        # helper to grab one cum_nb value out of the summary table
         pick = lambda e, **kw: q[(q.experiment == e) & np.logical_and.reduce([q[k] == v for k, v in kw.items()])].cum_nb.iloc[0]  # noqa: E731
         rows += [(size, "closed-loop (base)", pick("E5", cooling="closed", **{"drought?": False})),
                  (size, "closed-loop + drought", pick("E5", cooling="closed", **{"drought?": True})),
@@ -156,11 +169,13 @@ def policy_comparison():
 
 
 def feedback():
+    # E9, does opposition feedback actually slow the buildout
     e9 = load("E9")
     s = pd.read_csv(os.path.join(EXP, "summary_runs.csv"))
     s = s[s.experiment == "E9"]
     fig, ax = plt.subplots(1, 2, figsize=(12, 5))
     a = ax[0]
+    # left panel is the energized capacity curves, solid = feedback on
     for ts, col in ((5, OI["blue"]), (10, OI["orange"])):
         for on, ls in ((True, "-"), (False, "--")):
             x = e9[(e9["size-mw"] == 3550) & (e9["t-sign"] == ts) & (e9["links-on?"] == on)]
@@ -168,6 +183,7 @@ def feedback():
     a.set(title="(a) Energized capacity, 3,550 MW", xlabel="year", ylabel="MW")
     a.legend(frameon=False, loc="lower right")
     a = ax[1]
+    # right panel, years of delay at 90% energized between feedback on/off
     for ts, col in ((3, OI["green"]), (5, OI["blue"]), (10, OI["orange"])):
         on = s[(s["t-sign"] == ts) & (s["links-on?"] == True)].set_index("size-mw")  # noqa: E712
         off = s[(s["t-sign"] == ts) & (s["links-on?"] == False)].set_index("size-mw")  # noqa: E712
@@ -179,6 +195,7 @@ def feedback():
 
 
 def tornado():
+    # just calls sensitivity.tornado with the E1 base cum_nb
     s = pd.read_csv(os.path.join(EXP, "summary_runs.csv"))
     base = dict(cum_nb=float(s[s.experiment == "E1"].cum_nb.iloc[0]))
     sensitivity.tornado(base, pd.read_csv(os.path.join(EXP, "sensitivity_results.csv")), os.path.join(FIG, "tornado.png"))
@@ -186,6 +203,7 @@ def tornado():
 
 
 def timestep():
+    # plot pct difference from the finest dt for each scenario, log x axis
     ts = pd.read_csv(os.path.join(EXP, "validation_timestep.csv"))
     outs = ["cumulative-nb", "net-fiscal", "opposition", "energized-mw"]
     fig, ax = plt.subplots(figsize=(9, 5))
@@ -207,11 +225,14 @@ def timestep():
 
 
 def e10_sign():
+    # E10, cum net benefit vs size at low/base/high for the 4 sensitive params
     e10 = load("E10")
+    # last row per run gives the year-20 value
     f = e10.groupby("[run number]").last()
     fig, ax = plt.subplots(1, 4, figsize=(15, 4.3), sharey=True)
     for a, prm in zip(ax, ["k_prox", "ql_cost", "O0", "svc_cost_per_MW"]):
         x = f[f.param == prm]
+        # blue low, black base, red high
         for lev, col in (("low", OI["blue"]), ("base", OI["black"]), ("high", OI["red"])):
             y = x[x.level == lev].sort_values("size-mw")
             a.plot(y["size-mw"], y["cumulative-nb"] / 1000, color=col, lw=2, label="%s = %g" % (lev, y.param_value.iloc[0]))

@@ -1,10 +1,8 @@
-"""Plan Step 8: build report/FinalProject_2026_CTierney.docx and .pdf.
-
-Every result number is read from experiments/*.csv at build time (no hand-typed results). Body text is Times New
-Roman 12 pt, single spaced, single column; tables and captions are Times New Roman 10 pt. The PDF is produced by
-Microsoft Word (COM, through PowerShell), and the body page count (excluding cover and references) is checked.
-Run: python report/build_report.py
-"""
+# plan step 8, build the docx + pdf report. every result number gets read
+# from experiments/*.csv at build time so nothing is hand typed. body is
+# times new roman 12pt single spaced, tables + captions 10pt. pdf comes from
+# MS Word thru powershell COM and we check the body page count.
+# run: python report/build_report.py
 import os
 import re
 import subprocess
@@ -29,6 +27,7 @@ OUT = os.path.join(HERE, "FinalProject_2026_CTierney")
 FONT = "Times New Roman"
 
 # ------------------------------------------------------------------ numbers from the CSVs
+# load every csv the report needs up front, then compute the derived values
 P = rm.load_params()
 S = pd.read_csv(os.path.join(EXP, "summary_runs.csv"))
 TH = pd.read_csv(os.path.join(EXP, "thresholds.csv"))
@@ -41,6 +40,7 @@ PT = pd.read_csv(os.path.join(ROOT, "data", "parameters.csv"))
 
 
 def run(exp, **kw):
+    # grab the single summary_runs row matching an experiment + filters
     q = S[S.experiment == exp]
     for k, v in kw.items():
         q = q[q[k] == v]
@@ -49,6 +49,7 @@ def run(exp, **kw):
 
 
 def th(kind, cond_prefix):
+    # pull one break-even value outta the thresholds table
     q = TH[(TH.kind == kind) & (TH.condition.str.startswith(cond_prefix))]
     return float(q.value.iloc[0])
 
@@ -58,24 +59,30 @@ E2 = S[S.experiment == "E2"].sort_values("size-mw")
 E3 = S[S.experiment == "E3"].sort_values("t-sign")
 E4 = S[S.experiment == "E4"]
 E9 = S[S.experiment == "E9"]
+# split E9 into feedback on vs off keyed by (size, t-sign)
 on9 = E9[E9["links-on?"] == True].set_index(["size-mw", "t-sign"])  # noqa: E712
 off9 = E9[E9["links-on?"] == False].set_index(["size-mw", "t-sign"])  # noqa: E712
+# how much later 90% energization lands + how much fiscal impact gets lost
 d90 = on9.t90 - off9.t90
 dF = (off9.F20 - on9.F20) / off9.F20
+# year-20 series values for the base case, used in the 6.2 narrative
 e1ts = pd.read_csv(os.path.join(EXP, "E1_results.csv"))
 nb_first_pos = e1ts[(e1ts.ticks > 3) & (e1ts["net-benefit"] > 0)].ticks.min()
 nb_min = e1ts["net-benefit"].min()
+# household counts + the per-household cost terms for year 20
 HH20 = e1ts.population.iloc[-1] / P["hh_size"]
 fiscal_hh20 = 1e6 * (E1.rev20 - P["svc_cost_per_MW"] * E1.E20 - P["percap_cost"] * 0) / HH20
 ql20 = P["ql_cost"] * E1.E20 / 1000 * E1.O20
 house20 = E1.hx20 * P["house_cost_base"]
 elec20 = (E1.RI_max - 1) * P["elec_price"] / 100 * P["hh_kwh"]
+# biggest timestep change + sensitivity stats for the validation/sensitivity sections
 worst_ts = TSC.change_0125_vs_00625.max()
 lhs_pos = (LHS.cum_nb > 0).mean()
 top_assump = list(SENS[SENS.assumption].parameter.head(8))
 flips = list(SENS[SENS.cum_nb_sign_flip].parameter)
-r = lambda x, n=0: ("{:,.%df}" % n).format(x)  # noqa: E731
+r = lambda x, n=0: ("{:,.%df}" % n).format(x)  # noqa: E731  # thousands-separator formatter
 
+# bundle the base-case headline numbers so the text below stays readable
 F = dict(
     sail=P["size_sail"], t90=E1.t90, rev20=E1.rev20, F20=E1.F20, RI=E1.RI_max, ws=E1.stress_peak, ws0=E0.stress_peak, hx=100 * E1.hx20,
     Opk=E1.O_peak, O20=E1.O20, mmin=E1.m_min, cum=E1.cum_nb, cummin=E1.cum_nb_min, payback=E1.payback_year, nb20=E1.nb20,
@@ -83,10 +90,13 @@ F = dict(
 )
 
 # ------------------------------------------------------------------ document helpers
+# set up the docx styles once, everything below uses these helpers
 doc = Document()
 for s in doc.sections:
+    # 1 inch margins all around
     s.left_margin = s.right_margin = s.top_margin = s.bottom_margin = Inches(1)
 st = doc.styles["Normal"]
+# base style is TNR 12, single spaced, no space before paragraphs
 st.font.name = FONT
 st.font.size = Pt(12)
 st.element.rPr.rFonts.set(qn("w:eastAsia"), FONT)
@@ -109,6 +119,7 @@ for name in ("List Bullet",):
 
 
 def runs(par, text, size=None, italic=False):
+    # split on ** so we can toggle bold mid-paragraph
     for i, part in enumerate(re.split(r"\*\*", text)):
         if not part:
             continue
@@ -129,18 +140,21 @@ def H2(t):
 
 
 def Pp(t):
+    # justified body paragraph
     p = doc.add_paragraph()
     p.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
     runs(p, t)
 
 
 def B(items):
+    # bullet list, one paragraph per item
     for t in items:
         p = doc.add_paragraph(style="List Bullet")
         runs(p, t)
 
 
 def caption(t):
+    # centered 10pt italic caption under figures/tables
     p = doc.add_paragraph()
     p.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_after = Pt(8)
@@ -148,6 +162,7 @@ def caption(t):
 
 
 def FIGR(name, width, cap):
+    # single figure, centered, with caption
     p = doc.add_paragraph()
     p.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.keep_with_next = True
@@ -157,6 +172,7 @@ def FIGR(name, width, cap):
 
 
 def FIG2(a, b, wa, wb, cap):
+    # two figures side by side in a 1x2 borderless table
     t = doc.add_table(rows=1, cols=2)
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
     for cell, name, w in zip(t.rows[0].cells, (a, b), (wa, wb)):
@@ -169,6 +185,7 @@ def FIG2(a, b, wa, wb, cap):
 
 
 def T(header, rows, cap, widths=None):
+    # bordered table, bold header row, 10pt cells, optional column widths
     t = doc.add_table(rows=1, cols=len(header))
     t.style = "Table Grid"
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -185,6 +202,7 @@ def T(header, rows, cap, widths=None):
         for c in row.cells:
             c.paragraphs[0].paragraph_format.space_after = Pt(0)
     if widths:
+        # set cell widths so the table doesnt stretch weird
         for row in t.rows:
             for c, w in zip(row.cells, widths):
                 c.width = Inches(w)
@@ -196,6 +214,7 @@ def pagebreak():
 
 
 # ------------------------------------------------------------------ cover
+# a few blank lines to push the title down the page
 for _ in range(6):
     doc.add_paragraph()
 p = doc.add_paragraph(style="Title")
@@ -342,6 +361,7 @@ H1("6. Simulation Results and Analysis")
 H2("6.1 Validation (Goal 5)")
 ext_pass = (EXT.result == "PASS").sum()
 c = CNT.set_index("metric")
+# count the county-comparison rows by metric name for the bullets below
 Pp("All validation tests passed before the experiments were run (experiments/validation_log.md):")
 B(["**Dimensional consistency:** every equation was audited; the only conversions ($M to $, MW to GW, cents to dollars) are explicit.",
    "**Extreme conditions (%d of %d pass, in NetLogo):** zero build-out reproduces the baseline; a 9,000 MW build-out keeps E <= G <= C <= size and opposition below 1; "
@@ -368,11 +388,13 @@ Pp("Net benefit per household is negative early: it bottoms at about $%.0f per y
    "quality-of-life term (about $%.0f) and housing (about $%.0f)." % (
        F["nbmin"], F["nbpos"], F["nb20"], r(F["cummin"]), F["payback"], r(F["cum"]), r(fiscal_hh20), ql20, house20))
 H2("6.3 Effect of Size and Speed (Goal 1)")
+# table rows straight outta the E2 summary
 rows = [("%.0f" % x["size-mw"], "n/a" if pd.isna(x.t90) else "%.2f" % x.t90, "%.4f" % x.RI_max, "%.3f" % x.stress_peak, "%.1f%%" % (100 * x.hx20),
          r(x.F20), "%.2f" % x.O_peak, r(x.cum_nb)) for _, x in E2.iterrows()]
 T(["Size (MW)", "90% energized (yr)", "Rate index", "Peak water stress", "Housing excess", "Net fiscal ($M)", "Peak opposition", "Cum. net benefit ($/hh)"],
   rows, "Table 3. E2, effect of build-out size (closed-loop cooling, data centers pay).")
 nz = E2[E2["size-mw"] > 0]
+# linear fit per 1000 MW to back the "scales linearly" claim
 slope = lambda col: np.polyfit(nz["size-mw"] / 1000, nz[col], 1)[0]  # noqa: E731
 Pp("With closed-loop cooling and data centers paying for the grid, every impact scales almost linearly with size (Table 3). Per additional 1,000 MW, "
    "the rate index rises by %.4f, peak water stress by %.3f, the housing excess by %.1f points and net fiscal impact by $%s million. Larger campuses take "
@@ -441,6 +463,7 @@ Pp("The sensitivity analysis (Figure 9) sweeps all 55 parameters with a range. T
 
 # ------------------------------------------------------------------ 7 conclusions
 H1("7. Conclusions")
+# the bullet list pulls a lot of numbers straight outta F and the threshold table
 B(["**Sail as designed is a modest net benefit, conditional on judgement values.** With closed-loop cooling and data centers paying for their grid, Sail adds about $%s million to county and school finances over 20 years and barely moves rates or water stress. Residents come out ahead by about $%s per household, but only after about %.0f years, and only if quality-of-life and housing costs are near the assumed values." % (r(F["F20"]), r(F["cum"]), F["payback"]),
    "**Physical design and cost allocation decide the large scenarios.** Size alone does not create a net cost. Evaporative cooling (net cost above about %s MW) and socialized grid costs (above about %s MW) do. The county's strongest levers are therefore cooling and water terms in the zoning conditions and support for the PSC large-load rule, more than abatement level." % (
        r(th("size (MW)", "evaporative")), r(th("size (MW)", "ratepayers pay"))),
@@ -454,6 +477,7 @@ Pp("**Limitations.** The net benefit indicator is a value-weighted index: it tre
 
 # ------------------------------------------------------------------ 8 future work
 H1("8. Future Work")
+# plain bullet list, no numbers needed here
 B(["Replace the remaining assumptions with local data: Sail's abatement agreement, the exact county tax digest, the water authority's peak-day demand and purchase-contract limits, and Georgia Power's large-load contracts.",
    "Estimate the housing and quality-of-life weights from a survey or from property sales near existing Georgia data centers.",
    "Model each campus and building separately with its own schedule, and add discounting and a distributional view (owners, renters, nearby residents).",
@@ -471,6 +495,7 @@ Pp("AI tools were used extensively, and every use was logged in ai_use_log.md. I
    "deliverables before submission.")
 
 # ------------------------------------------------------------------ references
+# references get a page break then a hanging-indent numbered list
 p = doc.add_paragraph()
 p.add_run().add_break(WD_BREAK.PAGE)
 H1("References")
@@ -499,6 +524,7 @@ refs = [
     "Sued at Centers / ServerCountry, reporting on modeled data center tax abatements, https://suedatacenters.com/ and https://servercountry.com/ (accessed Nov. 27, 2026).",
     "Georgia Power, 'Facts & Figures' (2025 residential price, usage and customer counts), https://www.georgiapower.com/ (accessed Nov. 27, 2026).",
 ]
+# hanging indent: first line sticks out left, rest indents under it
 for i, ref in enumerate(refs, 1):
     q = doc.add_paragraph()
     q.paragraph_format.left_indent = Inches(0.35)
@@ -507,12 +533,14 @@ for i, ref in enumerate(refs, 1):
 
 
 def to_pdf(docx_path, pdf_path):
+    # hand the docx to MS Word over COM via powershell, saveas pdf (format 17)
     ps = ("$w = New-Object -ComObject Word.Application; $w.Visible = $false; "
           "$d = $w.Documents.Open('%s'); $d.SaveAs([ref]'%s', [ref]17); $d.Close(); $w.Quit()" % (docx_path, pdf_path))
     subprocess.run(["powershell", "-NoProfile", "-Command", ps], check=True)
 
 
 def check_pdf(pdf_path):
+    # count pages, find where the references start, list embedded fonts
     from pypdf import PdfReader
     rd = PdfReader(pdf_path)
     texts = [pg.extract_text() or "" for pg in rd.pages]
@@ -527,10 +555,12 @@ def check_pdf(pdf_path):
 
 
 if __name__ == "__main__":
+    # save docx, convert to pdf, then report page + font stats
     dx, pdf = os.path.abspath(OUT + ".docx"), os.path.abspath(OUT + ".pdf")
     doc.save(dx)
     to_pdf(dx, pdf)
     n, body, fonts = check_pdf(pdf)
     print("pages %d, body pages (excluding cover and references) %d, fonts %s" % (n, body, sorted(fonts)))
+    # assignment wants 10-12 body pages, warn if we drifted
     if not 10 <= body <= 12:
         print("WARNING: body length outside 10-12 pages")

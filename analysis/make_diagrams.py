@@ -1,7 +1,7 @@
-"""Draw the causal loop diagram and the stock-and-flow diagram (plan step 2.2) with Graphviz.
-Outputs figures/causal_loop.png and figures/stock_flow.png.
-Needs the Graphviz `dot` executable: set GRAPHVIZ_DOT or put dot on PATH
-(portable copy used here: C:/dev/graphviz/Graphviz-12.2.1-win64/bin/dot.exe)."""
+# draws the causal loop diagram + stock and flow diagram (plan step 2.2) with graphviz
+# outputs figures/causal_loop.png and figures/stock_flow.png
+# needs the dot executable, set GRAPHVIZ_DOT or put it on PATH (portable copy
+# used here: C:/dev/graphviz/Graphviz-12.2.1-win64/bin/dot.exe)
 import os
 import shutil
 import subprocess
@@ -16,12 +16,15 @@ FONT = 'fontname="Helvetica" fontsize=11'
 
 
 def render(src, out):
+    # pipe the dot source into the dot binary, png out
     p = subprocess.run([DOT, "-Tpng", "-Gdpi=170", "-o", out], input=src.encode("utf-8"), capture_output=True)
     if p.returncode != 0:
         raise RuntimeError(p.stderr.decode())
 
 
 def causal_loop():
+    # the CLD, R1 is the green reinforcing loop (revenue -> relief -> less
+    # opposition -> faster buildout), the blue ones are balancing delays
     src = f'''digraph G {{
   rankdir=LR; splines=true; nodesep=0.45; ranksep=0.7; bgcolor=white; pad=0.3;
   label="Causal loop diagram: data center development in Coweta County\\nR1 reinforcing (green): tax revenue funds relief, lowering opposition and speeding build-out.  B1 (blue): grid follows contracted load after a delay.  B2 (blue): water stress triggers supply expansion.  B3 (orange): construction, water stress, rates and housing raise opposition, which slows permitting.";
@@ -54,6 +57,7 @@ def causal_loop():
 
 
 def stock_flow():
+    # the SFD, seven stocks and all the converters + info links between em
     src = f'''digraph G {{
   rankdir=TB; splines=true; nodesep=0.3; ranksep=0.55; ratio=0.75; bgcolor=white; pad=0.3;
   label="Stock-and-flow structure (seven stocks; C is the supporting stock, decision D5)\\nBoxes: stocks.  Blue arrows: flows.  Text: converters.  Grey dashed: information links.";

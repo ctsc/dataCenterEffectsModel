@@ -1,10 +1,9 @@
-"""Plan Step 6.11: summarize E0-E10 and find the net benefit thresholds; writes experiments/findings.md,
-experiments/summary_runs.csv and experiments/thresholds.csv.
-
-Summaries come from the NetLogo CSVs. Exact thresholds (roots of 20-year cumulative net benefit) are found with the
-Python reference model (decision D14) by a grid scan plus Brent's method, and three thresholds are re-run in NetLogo
-to confirm that cumulative net benefit is about zero there. Run: python analysis/findings.py
-"""
+# plan step 6.11, summarize E0-E10 + find the net benefit thresholds. writes
+# findings.md, summary_runs.csv and thresholds.csv. summaries come from the
+# netlogo csvs, exact thresholds use the python reference model (decision D14)
+# via grid scan + brent, and 3 thresholds get re-run in netlogo to confirm
+# cum nb is ~0 there.
+# run: python analysis/findings.py
 import os
 import sys
 
@@ -26,11 +25,13 @@ KEYS = ["size-mw", "t-sign", "cooling", "payer", "abate0", "drought?", "links-on
 
 
 def summarize(name):
+    # one row per run, pull the year-20 values + a few peaks out of the series
     d = pd.read_csv(os.path.join(EXP, "%s_results.csv" % name))
     rows = []
     for run, x in d.groupby("[run number]"):
         f = x.iloc[-1]
         E, cum, t = x["energized-mw"].to_numpy(), x["cumulative-nb"].to_numpy(), x.ticks.to_numpy()
+        # first year cum_nb goes and stays positive = payback year
         neg = np.where(cum < -1e-6)[0]
         payback = np.nan if cum[-1] <= 0 else (0.0 if len(neg) == 0 else t[neg[-1] + 1])
         row = dict(experiment=name, run=run)
@@ -44,10 +45,12 @@ def summarize(name):
 
 
 def cum_nb(**kw):
+    # convenience, just the year-20 cum nb for one run
     return float(rm.run(**kw).iloc[-1].cum_nb)
 
 
 def root_scan(f, lo, hi, n=60):
+    # coarse grid scan for sign changes then brent to nail each root
     xs = np.linspace(lo, hi, n + 1)
     ys = [f(x) for x in xs]
     roots = [brentq(f, xs[i], xs[i + 1], xtol=1e-6) for i in range(n) if np.sign(ys[i]) != np.sign(ys[i + 1]) and ys[i] != 0]
@@ -55,6 +58,7 @@ def root_scan(f, lo, hi, n=60):
 
 
 def size_curves(combos):
+    # cum nb vs size for each policy combo, feeds the threshold figure
     """Cumulative net benefit against size for each policy combination (reference model), for the threshold figure."""
     rows = [dict(policy=n, size=s, cum_nb=cum_nb(size=s, **kw)) for n, kw in combos.items() for s in np.arange(0, 6001, 100)]
     pd.DataFrame(rows).to_csv(os.path.join(EXP, "nb_vs_size_policies.csv"), index=False)
@@ -62,7 +66,8 @@ def size_curves(combos):
 
 def thresholds():
     rows = []
-    # size thresholds under each policy combination (cum_nb(0) = 0 by construction, so scan from 50 MW)
+    # size thresholds under each policy combo (cum_nb(0) = 0 by construction
+    # so start the scan at 50 MW)
     combos = {"base policy": {}, "evaporative": dict(cooling="evap"), "evaporative + drought": dict(cooling="evap", drought=True),
               "ratepayers pay": dict(payer="ratepayer"), "ratepayers pay + evaporative": dict(payer="ratepayer", cooling="evap"),
               "worst (evap, ratepayer, 100% abatement, drought)": dict(cooling="evap", payer="ratepayer", abate0=1.0, drought=True),
@@ -73,11 +78,12 @@ def thresholds():
         rows.append(dict(kind="size (MW)", condition=name, value=roots[0] if roots else np.nan,
                          note=("net benefit %s below, %s above" % (("positive", "negative") if ys[0] > 0 else ("negative", "positive")))
                          if roots else "no crossing 50-6050 MW; sign %s throughout" % ("positive" if ys[0] > 0 else "negative")))
-    # break-even values of the most influential parameters, at Sail and at all four campuses
+    # break-even values of the params that matter most, at sail and all-4 sizes
     tab = pd.read_csv(os.path.join(ROOT, "data", "parameters.csv")).set_index("name")
     for prm, lo, hi in (("ql_cost", 0, 20000), ("k_prox", 0, 0.5), ("O0", 0.01, 0.9), ("svc_cost_per_MW", 0, 0.2), ("rev_per_MW", 0.0, 0.3),
                         ("a_r", 0, 30)):
         for size in (SAIL, ALL4):
+            # O0 needs d_open0 to move with it or baseline opposition shifts
             def f(v, prm=prm, size=size):
                 o = {prm: v}
                 if prm == "O0":
@@ -98,6 +104,7 @@ def thresholds():
 
 
 def netlogo_check(th):
+    # re-run 3 thresholds inside actual netlogo to make sure cum_nb lands ~0
     model = os.path.join(ROOT, "model", "DataCenterSD.nlogox")
     picks = []
     r = th[(th.kind == "size (MW)") & (th.condition == "evaporative")]
@@ -119,12 +126,13 @@ def fmt(x, p=0):
 
 
 def main():
+    # summarize every experiment then compute the thresholds
     S = pd.concat([summarize(n) for n in ["E0", "E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10"]], ignore_index=True)
     S.to_csv(os.path.join(EXP, "summary_runs.csv"), index=False)
     th = thresholds()
     th.to_csv(os.path.join(EXP, "thresholds.csv"), index=False)
     chk = netlogo_check(th)
-    g = lambda e: S[S.experiment == e]  # noqa: E731
+    g = lambda e: S[S.experiment == e]  # noqa: E731  # shorthand for grabbing one experiment
     e1 = g("E1").iloc[0]
     L = ["# experiments/findings.md", "", "Answers to the five M&S goals, generated by `analysis/findings.py` from the NetLogo BehaviorSpace results "
          "(`experiments/E*_results.csv`, per-run summary in `summary_runs.csv`) and the thresholds in `thresholds.csv`. "
@@ -141,6 +149,7 @@ def main():
     # Goal 1
     e2 = g("E2").sort_values("size-mw")
     nz = e2[e2["size-mw"] > 0]
+    # slope per 1000 MW for each output, for the "scales linearly" claim
     sl = lambda col: np.polyfit(nz["size-mw"] / 1000, nz[col], 1)[0]  # noqa: E731
     L += ["## Goal 1: effect of build-out size and speed", "", "Size (E2, t-sign = 5):", "",
           "| Size (MW) | 90% energized (yr) | rate index max | peak water stress | housing excess yr 20 | net fiscal yr 20 ($M) | peak opposition | cum. net benefit ($/hh) |",
@@ -190,6 +199,7 @@ def main():
         L.append("| E8 combination | %s | %.0f | %.3f | %.4f | %.0f | %.2f | %.0f |" % (r.case, r["size-mw"], r.stress_peak, r.RI_max, r.F20, r.O_peak, r.cum_nb))
     a = lambda s, v: e7[(e7["size-mw"] == s) & (e7.abate0 == v)].iloc[0]  # noqa: E731
     w = lambda c, s: e8[(e8.case == c) & (e8["size-mw"] == s)].iloc[0]  # noqa: E731
+    # helper grabs for the policy bullets below
     L += ["", "- Cooling matters most at large size: evaporative cooling at %.0f MW lifts peak water stress from %.2f to %.2f (%.2f with drought) and turns net benefit from %.0f to %.0f $/household. At Sail's size it lowers net benefit by %.0f $/household but stays positive." % (
         ALL4, e5[(e5["size-mw"] == ALL4) & (e5.cooling == "closed") & (~e5["drought?"])].stress_peak.iloc[0],
         e5[(e5["size-mw"] == ALL4) & (e5.cooling == "evap") & (~e5["drought?"])].stress_peak.iloc[0],
@@ -207,12 +217,14 @@ def main():
             w("best", SAIL).cum_nb, w("best", ALL4).cum_nb, ALL4, w("worst", SAIL).cum_nb, w("worst", ALL4).cum_nb), ""]
     # Goal 4
     e9 = g("E9")
+    # split feedback-on vs off, keyed by (size, t-sign)
     on, off = e9[e9["links-on?"] == True].set_index(["size-mw", "t-sign"]), e9[e9["links-on?"] == False].set_index(["size-mw", "t-sign"])  # noqa: E712
     L += ["## Goal 4: how much does cross-sector feedback matter? (E9)", "",
           "| Size (MW) | t-sign | 90% energized on / off (yr) | min permit factor | net fiscal yr 20 on / off ($M) | cum. NB on / off ($/hh) | difference |", "|---|---|---|---|---|---|---|"]
     for k in on.index:
         L.append("| %.0f | %g | %s / %s | %.2f | %.0f / %.0f | %.0f / %.0f | %+.0f |" % (k[0], k[1], fmt(on.loc[k].t90, 2), fmt(off.loc[k].t90, 2), on.loc[k].m_min,
                                                                          on.loc[k].F20, off.loc[k].F20, on.loc[k].cum_nb, off.loc[k].cum_nb, on.loc[k].cum_nb - off.loc[k].cum_nb))
+    # how much later does 90% energization land, and how much fiscal impact is lost
     dt90 = (on.t90 - off.t90)
     dF = (off.F20 - on.F20) / off.F20
     L += ["", "- With feedback on, opposition delays 90%% energization by %.2f to %.2f years and lowers year-20 net fiscal impact by %.1f%% to %.1f%%. The effect grows with size and with slower contracting (longer construction keeps opposition high)." % (
@@ -225,15 +237,16 @@ def main():
     L += ["## Goal 5: validation", "", "See `experiments/validation_log.md`: units audit clean; 10/10 extreme-condition tests pass in NetLogo; year-20 outputs change by at most 0.40% from dt 0.125 to 0.0625; "
           "model revenue share (4.8% of the county budget at year 10, 7.8% at year 20) sits inside Douglas County's observed 3-8%; closed-loop and evaporative water shares bracket Newton County's 10%; "
           "sensitivity ranks k_prox, ql_cost, rev_per_MW and O0 as the most influential parameters; net benefit is positive in about half of a Latin hypercube over the top ASSUMPTION parameters.", ""]
-    # E10
+    # E10 section, which sizes stay positive at each param level
     e10 = g("E10")
     L += ["## E10: sign of net benefit by size for the top ASSUMPTION parameters", "", "| Parameter | Level (value) | sizes with positive cum. NB | cum. NB at Sail | cum. NB at %.0f MW |" % ALL4, "|---|---|---|---|---|"]
     for (prm, lev), x in e10.groupby(["param", "level"]):
-        x = x[x["size-mw"] > 0]
+        x = x[x["size-mw"] > 0]  # drop the size=0 rows, nb is 0 there by definition
         pos = x[x.cum_nb > 0]["size-mw"]
         L.append("| %s | %s (%g) | %s | %.0f | %.0f |" % (prm, lev, x.param_value.iloc[0], "all" if len(pos) == len(x) else ("none" if len(pos) == 0 else "%.0f-%.0f MW" % (pos.min(), pos.max())),
                                                        x[x["size-mw"] == SAIL].cum_nb.iloc[0], x[x["size-mw"] == ALL4].cum_nb.iloc[0]))
     L += ["", "- At low or base values of each parameter net benefit is positive at every size; at the high value of k_prox, ql_cost or O0 it is negative at every size. svc_cost_per_MW at its high value makes small campuses a slight net cost and large ones a slight benefit. So the sign is set by the per-MW valuation of local costs, not by campus size."]
+    # write the whole markdown file and print it so you see it in the console too
     open(os.path.join(EXP, "findings.md"), "w", encoding="utf-8").write("\n".join(L) + "\n")
     print("\n".join(L))
 
