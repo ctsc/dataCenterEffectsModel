@@ -1,6 +1,6 @@
 # data/units_check.md
 
-Dimensional audit of every equation in `notes/model_spec.md`. Time is years, so every flow must be (stock unit)/year. Dimensionless ratios are marked [1].
+Dimensional audit of every equation in the model (`model/build_nlogox.py`, mirrored in `analysis/reference_model.py`). Time is years, so every flow must be (stock unit)/year. Dimensionless ratios are marked [1].
 
 | Equation | Left side | Right side units | OK |
 |---|---|---|---|

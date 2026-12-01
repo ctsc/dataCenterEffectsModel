@@ -1,5 +1,5 @@
 # python reference impl of the coweta data center model, follows
-# notes/model_spec.md exactly. euler integration, all constants come from
+# the equations in model/build_nlogox.py exactly. euler integration, all constants come from
 # data/parameters.csv (nothing hard-coded here). this is the test oracle for
 # the netlogo model and for quick cross-checks of experiments
 import os

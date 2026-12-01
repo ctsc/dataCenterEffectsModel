@@ -1,7 +1,7 @@
 # runs NetLogo 7 BehaviorSpace experiments headless from python, no .bat no gui
 # NETLOGO_HOME defaults to C:/dev/nl704 (a copy of the 7.0.4 install without
 # spaces in the path, the shipped headless bat breaks on spaced paths, see
-# decisions.md D3)
+# decisions.md D17)
 import io
 import os
 import subprocess

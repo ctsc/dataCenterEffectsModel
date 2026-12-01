@@ -63,7 +63,7 @@ def stock_flow():
     # the SFD, seven stocks and all the converters + info links between em
     src = f'''digraph G {{
   rankdir=TB; splines=true; nodesep=0.3; ranksep=0.55; ratio=0.75; bgcolor=white; pad=0.3;
-  label="Stock-and-flow structure (seven stocks; C is the supporting stock, decision D5)\\nBoxes: stocks.  Blue arrows: flows.  Text: converters.  Grey dashed: information links.";
+  label="Stock-and-flow structure (seven stocks; C is the supporting stock, decision D2)\\nBoxes: stocks.  Blue arrows: flows.  Text: converters.  Grey dashed: information links.";
   labelloc=t; labeljust=l; fontname="Helvetica-Bold" fontsize=12; fontcolor="{INK}";
   node [{FONT}]; edge [{FONT}];
   node [shape=box style="filled,bold" fillcolor="#eef3f8" color="{INK}" penwidth=2 margin="0.2,0.12"];

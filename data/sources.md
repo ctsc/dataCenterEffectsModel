@@ -36,7 +36,7 @@ Every factual claim or parameter in the model traces to an entry here (S#) or is
 | S30 | Bridgeport tracker filing: about 8.25M sq ft, power request up to 1,500 MW, about 500,000 gal/day water; verify against the DCA DRI record before citing | 1,500 MW | Secondary (tracker) | https://nearbydatacenters.com/ |
 | S31 | Developer-commissioned fiscal study modeled roughly $488M in county+school property-tax abatements over 18 years; Coweta County Development Authority reported no incentive negotiations as of Jan 2025; an earlier "> $1B/yr" local-tax estimate was erroneous, Prologis' later projection about $100M/yr at full build-out | $488M / 18 yrs | Secondary | https://suedatacenters.com/ and https://servercountry.com/ |
 
-## Not found (see manual.md "Data gaps")
+## Not found
 
 - Exact Coweta property tax digest and county FY2027 revenue by source (FLOST rollback back-out gives ~$10.9B net M&O digest estimate; school digest smaller).
 - CCWSA peak-day demand, firm purchase-contract limits, and treatment capacity beyond the ~10 MGD plant figure.

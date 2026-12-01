@@ -4,7 +4,7 @@ Validation record (plan Step 5). Sections are written by analysis/validate.py (5
 
 ## 5.2 Extreme-condition tests
 
-All runs in NetLogo 7.0.4 headless. Zero-build tolerance is 1e-6 (floating-point noise from the closed-form p-base path is about 1e-11, see D15).
+All runs in NetLogo 7.0.4 headless. Zero-build tolerance is 1e-6 (floating-point noise from the closed-form p-base path is about 1e-11, see D13).
 
 | Test | Expectation | Result | Detail |
 |---|---|---|---|
@@ -84,7 +84,7 @@ Reading: the revenue share at full build-out sits inside the Douglas range, so `
 
 ## 5.5 Sensitivity analysis
 
-One-at-a-time sweeps of all 55 parameters with a low/high range (Python reference model, decision D14), Sail base case. Base case: cumulative net benefit 2655 $/household, peak water stress 0.776, final opposition 0.362, year-20 net fiscal impact 812 $M. Ranked by the swing in cumulative net benefit. Full table: `experiments/sensitivity_results.csv`; chart: `figures/tornado.png`.
+One-at-a-time sweeps of all 55 parameters with a low/high range (Python reference model, decision D12), Sail base case. Base case: cumulative net benefit 2655 $/household, peak water stress 0.776, final opposition 0.362, year-20 net fiscal impact 812 $M. Ranked by the swing in cumulative net benefit. Full table: `experiments/sensitivity_results.csv`; chart: `figures/tornado.png`.
 
 | Rank | Parameter | Type | Low / high | cum. NB at low | cum. NB at high | swing | sign flips? | final O low / high |
 |---|---|---|---|---|---|---|---|---|
@@ -132,5 +132,5 @@ Spot checks PASS (criterion 1e-6).
 
 Documented exceptions: (1) 5.4 cannot test rate or housing effects because no comparison county publishes them; (2) 5.5 shows that the sign of Sail's net benefit depends on ASSUMPTION parameters (k_prox, ql_cost, O0, svc_cost_per_MW), which is a finding to report, not a model defect.
 
-Gate: PASS, model archived as model/archive/DataCenterSD_validated.nlogox.
+Gate: PASS.
 

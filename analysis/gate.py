@@ -1,14 +1,13 @@
 # validation gate 5.6, makes sure 5.1 thru 5.5 all passed then writes
-# the 5.6 section and saves a copy of the model as the validated version
+# the 5.6 section
 # run: python analysis/gate.py
 import os
-import shutil
 import sys
 
 import pandas as pd
 
 import vlog
-from paths import DATA, EXP, FIG, MODEL, ROOT
+from paths import DATA, EXP, FIG
 
 
 def main():
@@ -46,7 +45,7 @@ def main():
     for name, passed, evidence in checks:
         result = "PASS" if passed else "FAIL"
         b.append(f"| {name} | {result} | {evidence} |")
-    gate = "PASS, model archived as model/archive/DataCenterSD_validated.nlogox" if ok else "FAIL"
+    gate = "PASS" if ok else "FAIL"
     b += ["",
           "Documented exceptions: (1) 5.4 cannot test rate or housing effects because no comparison county publishes them; "
           "(2) 5.5 shows that the sign of Sail's net benefit depends on ASSUMPTION parameters (k_prox, ql_cost, O0, svc_cost_per_MW), "
@@ -54,9 +53,6 @@ def main():
           "",
           f"Gate: {gate}."]
     vlog.write_section("5.6", "Validation gate", "\n".join(b))
-    if ok:
-        # only archive the validated copy if every check passed
-        shutil.copy(MODEL, os.path.join(ROOT, "model", "archive", "DataCenterSD_validated.nlogox"))
     print("\n".join(b))
     return 0 if ok else 1
 

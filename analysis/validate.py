@@ -152,7 +152,7 @@ def write_log(ex, ts, chg, outs):
     worst = chg.change_0125_vs_00625.max()
     ts_pass = worst < 0.02
     b = ["All runs in NetLogo 7.0.4 headless. Zero-build tolerance is 1e-6 "
-         "(floating-point noise from the closed-form p-base path is about 1e-11, see D15).",
+         "(floating-point noise from the closed-form p-base path is about 1e-11, see D13).",
          "",
          "| Test | Expectation | Result | Detail |",
          "|---|---|---|---|"]

@@ -1,21 +1,20 @@
-# builds submission/ folder, the slides pptx and the code zip.
-# report is a google doc linked in submission/README.md.
+# zips up the project for submission into dist/.
 # run: python analysis/package.py
 import os
-import shutil
 import zipfile
 
 from paths import ROOT
 
-SUB = os.path.join(ROOT, "submission")
+OUT = os.path.join(ROOT, "dist")
 NAME = "FinalProject_2026_CTierney"
 # stuff that goes in the zip, data + model + analysis + figures etc
 INCLUDE = [
+    "README.md",
+    "demo.bat",
+    "docs",
     "model/DataCenterSD.nlogox",
     "model/build_nlogox.py",
     "data",
-    "notes/model_spec.md",
-    "notes/demo_script.md",
     "experiments",
     "analysis",
     "figures",
@@ -40,20 +39,17 @@ def files():
 
 
 def main():
-    os.makedirs(SUB, exist_ok=True)
-    # pptx just gets copied over from slides
-    shutil.copy(os.path.join(ROOT, "slides", NAME + ".pptx"), os.path.join(SUB, NAME + ".pptx"))
-    zip_path = os.path.join(SUB, NAME + ".zip")
+    os.makedirs(OUT, exist_ok=True)
+    zip_path = os.path.join(OUT, NAME + ".zip")
     count = 0
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
-        z.write(os.path.join(SUB, "README.md"), NAME + "/README.md")
         for f in files():
             # keep paths relative to repo root inside the zip
             rel = os.path.relpath(f, ROOT).replace("\\", "/")
             z.write(f, NAME + "/" + rel)
             count += 1
     size_mb = os.path.getsize(zip_path) / 1e6
-    print(f"wrote {zip_path} ({count + 1} files, {size_mb:.1f} MB)")
+    print(f"wrote {zip_path} ({count} files, {size_mb:.1f} MB)")
 
 
 if __name__ == "__main__":

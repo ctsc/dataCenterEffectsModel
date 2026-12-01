@@ -1,6 +1,6 @@
 # validation 5.5, one-at-a-time sensitivity + latin hypercube over the top
 # params + netlogo spot checks. sweeps use the python reference model (decision
-# D14 says it matches netlogo to 5e-12), 3 settings get re-run in netlogo
+# D12 says it matches netlogo to 5e-12), 3 settings get re-run in netlogo
 # headless and have to agree to 1e-6. every param in parameters.csv with
 # low != high gets swept (except dt/horizon which 5.3 covers, and d_open0
 # which is derived from O0) on the sail base case. when O0 moves d_open0 =
@@ -177,7 +177,7 @@ def main():
 
     # build the markdown writeup for the validation log
     b = [f"One-at-a-time sweeps of all {len(df)} parameters with a low/high range "
-         "(Python reference model, decision D14), Sail base case. "
+         "(Python reference model, decision D12), Sail base case. "
          f"Base case: cumulative net benefit {base['cum_nb']:.0f} $/household, "
          f"peak water stress {base['peak_stress']:.3f}, final opposition {base['O_end']:.3f}, "
          f"year-20 net fiscal impact {base['F_end']:.0f} $M. "
